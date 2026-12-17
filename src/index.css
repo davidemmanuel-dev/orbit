@@ -163,7 +163,8 @@ a {
   pointer-events: none;
 }
 
-.interface-layer a {
+.interface-layer a,
+.interface-layer button {
   pointer-events: auto;
 }
 
@@ -308,6 +309,141 @@ a {
 .hero-heading h1 span {
   color: rgba(225, 235, 248, 0.78);
   font-weight: 400;
+}
+
+/* =========================================
+   TELEMETRY HUD
+========================================= */
+
+.telemetry-hud {
+  position: absolute;
+  top: 17%;
+  right: 7.5%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  pointer-events: none;
+}
+
+.telemetry-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.telemetry-caption {
+  color: rgba(226, 236, 250, 0.62);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.telemetry-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.telemetry-pill {
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  background: rgba(6, 12, 24, 0.65);
+  color: rgba(226, 236, 250, 0.78);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition:
+    border-color 200ms ease,
+    background 200ms ease,
+    color 200ms ease,
+    transform 200ms ease;
+}
+
+.telemetry-pill:hover {
+  border-color: rgba(128, 189, 255, 0.75);
+  color: #ffffff;
+}
+
+.telemetry-pill.is-active {
+  border-color: #80bdff;
+  background: rgba(45, 125, 220, 0.28);
+  color: #ffffff;
+}
+
+.telemetry-card {
+  width: min(300px, 84vw);
+  padding: 16px 18px;
+  border: 1px solid rgba(142, 194, 255, 0.28);
+  background: rgba(4, 9, 20, 0.82);
+  backdrop-filter: blur(14px);
+  pointer-events: auto;
+  animation: orbitFadeUp 280ms ease both;
+}
+
+.telemetry-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: #82baff;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.telemetry-close {
+  border: 0;
+  background: transparent;
+  color: rgba(226, 236, 250, 0.7);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.telemetry-close:hover {
+  color: #ffffff;
+}
+
+.telemetry-card h3 {
+  color: #f5f7fb;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.telemetry-coords {
+  display: block;
+  margin-bottom: 10px;
+  color: rgba(220, 231, 246, 0.58);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+.telemetry-card p {
+  margin-bottom: 12px;
+  color: rgba(222, 232, 246, 0.78);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.telemetry-metric {
+  display: block;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: #a8d3ff;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
 }
 
 /* =========================================
@@ -492,7 +628,15 @@ a {
 
   .hero-topline {
     left: 5%;
-    width: 65%;
+    width: 55%;
+  }
+
+  .telemetry-hud {
+    right: 5%;
+  }
+
+  .telemetry-caption {
+    display: none;
   }
 
   .hero-heading {
@@ -546,8 +690,19 @@ a {
     letter-spacing: 0.13em;
   }
 
+  .telemetry-hud {
+    top: 20%;
+    right: 6%;
+    left: 6%;
+    align-items: flex-start;
+  }
+
+  .telemetry-card {
+    width: 100%;
+  }
+
   .hero-heading {
-    top: 40%;
+    top: 43%;
     left: 6%;
     width: 90%;
   }

@@ -3,6 +3,7 @@ import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useProgress } from "@react-three/drei";
 
 import Earth from "./Earth";
+import { type Landmark } from "./landmarksData";
 import Stars from "./Stars";
 
 function SceneLoader() {
@@ -24,7 +25,15 @@ function SceneLoader() {
   );
 }
 
-export default function SpaceScene() {
+interface SpaceSceneProps {
+  activeLandmarkId: string | null;
+  onSelectLandmark: (landmark: Landmark) => void;
+}
+
+export default function SpaceScene({
+  activeLandmarkId,
+  onSelectLandmark,
+}: SpaceSceneProps) {
   return (
     <>
       <SceneLoader />
@@ -52,7 +61,10 @@ export default function SpaceScene() {
 
         <Stars />
         <Suspense fallback={null}>
-          <Earth />
+          <Earth
+            activeLandmarkId={activeLandmarkId}
+            onSelectLandmark={onSelectLandmark}
+          />
         </Suspense>
 
         <OrbitControls

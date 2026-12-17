@@ -3,6 +3,10 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 
+import Landmarks from "./Landmarks";
+import { type Landmark } from "./landmarksData";
+import Moon from "./Moon";
+
 const SUN_DIRECTION = new THREE.Vector3(-5, 2.5, 4.5).normalize();
 const AXIAL_TILT_RAD = THREE.MathUtils.degToRad(-23.4);
 
@@ -15,6 +19,91 @@ const ATMOSPHERE_VERTEX_SHADER = /* glsl */ `
     vWorldNormal = normalize(mat3(modelMatrix) * normal);
     vViewDirection = normalize(cameraPosition - worldPosition.xyz);
     gl_Position = projectionMatrix * viewMatrix * worldPosition;
+  }
+`;
+
+const CITY_LIGHTS_VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  varying vec3 vWorldNormal;
+
+  void main() {
+    vUv = uv;
+    vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+    vWorldNormal = normalize(mat3(modelMatrix) * normal);
+    gl_Position = projectionMatrix * viewMatrix * worldPosition;
+  }
+`;
+
+const CITY_LIGHTS_FRAGMENT_SHADER = /* glsl */ `
+  uniform sampler2D uEarthMap;
+  uniform sampler2D uSpecularMap;
+  uniform vec3 uSunDirection;
+
+  varying vec2 vUv;
+  varying vec3 vWorldNormal;
+
+  float hash21(vec2 p) {
+    p = fract(p * vec2(234.34, 435.345));
+    p += dot(p, p + 34.23);
+    return fract(p.x * p.y);
+  }
+
+  float valueNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+  }
+
+  void main() {
+    vec3 normal = normalize(vWorldNormal);
+    float sunDot = dot(normal, uSunDirection);
+    float nightMask = smoothstep(0.06, -0.22, sunDot);
+    if (nightMask <= 0.001) discard;
+
+    // Exclude oceans using specular map (oceans are bright in specularMap)
+    float ocean = texture2D(uSpecularMap, vUv).r;
+    float landMask = 1.0 - smoothstep(0.14, 0.42, ocean);
+
+    // Exclude bright polar ice / high-albedo snow caps and extreme latitudes
+    vec3 albedo = texture2D(uEarthMap, vUv).rgb;
+    float minChannel = min(albedo.r, min(albedo.g, albedo.b));
+    float notIce = 1.0 - smoothstep(0.56, 0.78, minChannel);
+    float latMask = 1.0 - smoothstep(0.52, 0.80, abs(vUv.y * 2.0 - 1.0));
+
+    // Boost city density near coastlines by sampling ocean proximity
+    vec2 texel = vec2(0.0035, 0.007);
+    float nearOcean = (
+      texture2D(uSpecularMap, vUv + vec2(texel.x, 0.0)).r +
+      texture2D(uSpecularMap, vUv - vec2(texel.x, 0.0)).r +
+      texture2D(uSpecularMap, vUv + vec2(0.0, texel.y)).r +
+      texture2D(uSpecularMap, vUv - vec2(0.0, texel.y)).r
+    ) * 0.25;
+    float coastalBoost = smoothstep(0.08, 0.55, nearOcean) * 0.55 + 0.45;
+
+    // Multi-scale procedural urban clusters and pinpoint lights
+    float regionNoise = valueNoise(vUv * vec2(52.0, 26.0));
+    float clusterNoise = valueNoise(vUv * vec2(170.0, 85.0));
+    float fineNoise = hash21(floor(vUv * vec2(720.0, 360.0)));
+
+    float clusterMask = smoothstep(0.54, 0.84, regionNoise * 0.6 + clusterNoise * 0.4);
+    float pinpoints = smoothstep(0.68, 0.99, fineNoise);
+    float cityGlow = clusterMask * (0.28 + 0.95 * pinpoints) * coastalBoost;
+
+    float intensity = cityGlow * landMask * notIce * latMask * nightMask;
+    if (intensity <= 0.002) discard;
+
+    vec3 warmAmber = vec3(1.0, 0.58, 0.20);
+    vec3 brightCore = vec3(1.0, 0.88, 0.62);
+    vec3 color = mix(warmAmber, brightCore, smoothstep(0.25, 0.9, intensity));
+
+    gl_FragColor = vec4(color, clamp(intensity * 0.95, 0.0, 0.95));
   }
 `;
 
@@ -62,7 +151,15 @@ const OUTER_HALO_FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
-export default function Earth() {
+interface EarthProps {
+  activeLandmarkId: string | null;
+  onSelectLandmark: (landmark: Landmark) => void;
+}
+
+export default function Earth({
+  activeLandmarkId,
+  onSelectLandmark,
+}: EarthProps) {
   const earthGroup = useRef<THREE.Group>(null);
   const spinGroup = useRef<THREE.Group>(null);
   const cloudsMesh = useRef<THREE.Mesh>(null);
@@ -98,6 +195,15 @@ export default function Earth() {
       uSunDirection: { value: SUN_DIRECTION },
     }),
     [],
+  );
+
+  const cityLightsUniforms = useMemo(
+    () => ({
+      uEarthMap: { value: earthMap },
+      uSpecularMap: { value: specularMap },
+      uSunDirection: { value: SUN_DIRECTION },
+    }),
+    [earthMap, specularMap],
   );
 
   const isWideViewport = viewport.width >= 4.8;
@@ -161,6 +267,18 @@ export default function Earth() {
             />
           </mesh>
 
+          <mesh>
+            <sphereGeometry args={[1.002, 96, 96]} />
+            <shaderMaterial
+              vertexShader={CITY_LIGHTS_VERTEX_SHADER}
+              fragmentShader={CITY_LIGHTS_FRAGMENT_SHADER}
+              uniforms={cityLightsUniforms}
+              transparent
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+            />
+          </mesh>
+
           <mesh ref={cloudsMesh}>
             <sphereGeometry args={[1.012, 96, 96]} />
             <meshPhongMaterial
@@ -171,6 +289,11 @@ export default function Earth() {
               shininess={2}
             />
           </mesh>
+
+          <Landmarks
+            activeLandmarkId={activeLandmarkId}
+            onSelectLandmark={onSelectLandmark}
+          />
         </group>
 
         <mesh>
@@ -198,6 +321,8 @@ export default function Earth() {
           />
         </mesh>
       </group>
+
+      <Moon />
     </group>
   );
 }
