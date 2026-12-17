@@ -74,7 +74,7 @@ export default function IssTracker({
     <group>
       <group rotation={[ISS_INCLINATION, 0.4, 0]}>
         <lineLoop geometry={ISS_ORBIT_GEOMETRY}>
-          <lineBasicMaterial color="#5ef2d6" transparent opacity={0.14} />
+          <lineBasicMaterial color="#cbd8ec" transparent opacity={0.075} />
         </lineLoop>
       </group>
 

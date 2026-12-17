@@ -43,33 +43,64 @@ const STAR_FRAGMENT_SHADER = /* glsl */ `
 `;
 
 const STAR_PALETTE = [
-  [0.86, 0.92, 1.0],
+  [0.88, 0.93, 1.0],
   [1.0, 1.0, 1.0],
-  [0.74, 0.86, 1.0],
-  [1.0, 0.93, 0.82],
+  [0.72, 0.85, 1.0],
+  [1.0, 0.91, 0.78],
 ];
 
-function createStarData(count = 2000) {
+// Tilted galactic plane normal for Milky Way band
+const GALACTIC_AXIS = new THREE.Vector3(0.45, 0.78, -0.42).normalize();
+const GALACTIC_U = new THREE.Vector3(1, 0, 0).cross(GALACTIC_AXIS).normalize();
+const GALACTIC_V = GALACTIC_AXIS.clone().cross(GALACTIC_U).normalize();
+
+function createStarData(count = 2600) {
   const positions = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
   const colors = new Float32Array(count * 3);
   const phases = new Float32Array(count);
 
+  const dir = new THREE.Vector3();
+
   for (let i = 0; i < count; i++) {
-    const radius = 9 + Math.random() * 14;
-    const theta = Math.random() * Math.PI * 2;
-    const phi = Math.acos(2 * Math.random() - 1);
+    const radius = 11 + Math.random() * 14;
+    const isGalactic = i < count * 0.45;
 
-    positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
-    positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
-    positions[i * 3 + 2] = radius * Math.cos(phi);
+    if (isGalactic) {
+      const lon = Math.random() * Math.PI * 2;
+      // Gaussian-like concentration near galactic equator
+      const spread = (Math.random() + Math.random() + Math.random() - 1.5) * 0.24;
+      dir
+        .copy(GALACTIC_U)
+        .multiplyScalar(Math.cos(lon))
+        .addScaledVector(GALACTIC_V, Math.sin(lon))
+        .addScaledVector(GALACTIC_AXIS, spread)
+        .normalize();
+    } else {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      dir.set(
+        Math.sin(phi) * Math.cos(theta),
+        Math.sin(phi) * Math.sin(theta),
+        Math.cos(phi),
+      );
+    }
 
-    // Most stars are small; a small fraction are brighter hero stars.
+    positions[i * 3] = dir.x * radius;
+    positions[i * 3 + 1] = dir.y * radius;
+    positions[i * 3 + 2] = dir.z * radius;
+
     const magnitude = Math.random();
-    sizes[i] = magnitude > 0.94 ? 3.4 + Math.random() * 2.2 : 1.1 + magnitude * 1.8;
+    if (isGalactic) {
+      sizes[i] = magnitude > 0.96 ? 2.9 + Math.random() * 1.6 : 0.8 + magnitude * 1.3;
+    } else {
+      sizes[i] = magnitude > 0.94 ? 3.2 + Math.random() * 2.0 : 1.0 + magnitude * 1.6;
+    }
 
     const palette = STAR_PALETTE[Math.floor(Math.random() * STAR_PALETTE.length)];
-    const brightness = 0.65 + Math.random() * 0.35;
+    const brightness = isGalactic
+      ? 0.45 + Math.random() * 0.45
+      : 0.6 + Math.random() * 0.4;
     colors[i * 3] = palette[0] * brightness;
     colors[i * 3 + 1] = palette[1] * brightness;
     colors[i * 3 + 2] = palette[2] * brightness;

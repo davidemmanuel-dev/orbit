@@ -133,7 +133,7 @@ export default function Moon({ sunDirection }: MoonProps) {
   return (
     <group rotation={[MOON_ORBIT_INCLINATION, 0, -0.18]}>
       <lineLoop geometry={ORBIT_LINE_GEOMETRY}>
-        <lineBasicMaterial color="#65b6ff" transparent opacity={0.09} />
+        <lineBasicMaterial color="#cbd8ec" transparent opacity={0.055} />
       </lineLoop>
 
       <mesh ref={moonMesh} position={[MOON_ORBIT_RADIUS, 0, 0]}>

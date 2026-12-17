@@ -1,139 +1,250 @@
 import { useState } from "react";
+import { type Landmark } from "../experience/landmarksData";
 import {
-  MAX_ZOOM_DISTANCE,
-  MIN_ZOOM_DISTANCE,
+  ALTITUDE_PRESETS,
   type SceneSettings,
 } from "../experience/sceneConfig";
+import { type EarthEvent } from "../hooks/useEonetEvents";
 
 interface SceneControlsProps {
   settings: SceneSettings;
+  landmarks: Landmark[];
+  events: EarthEvent[];
+  activeLandmark: Landmark | null;
+  activeEvent: EarthEvent | null;
+  isIssSelected: boolean;
+  utcLabel: string;
   onUpdate: (patch: Partial<SceneSettings>) => void;
   onToggleAudio: () => void;
+  onSelectLandmark: (landmark: Landmark) => void;
+  onSelectEvent: (event: EarthEvent) => void;
+  onSelectIss: () => void;
 }
 
 export default function SceneControls({
   settings,
+  landmarks,
+  events,
+  activeLandmark,
+  activeEvent,
+  isIssSelected,
+  utcLabel,
   onUpdate,
   onToggleAudio,
+  onSelectLandmark,
+  onSelectEvent,
+  onSelectIss,
 }: SceneControlsProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [openDrawer, setOpenDrawer] = useState<"targets" | "layers" | null>(
+    null,
+  );
 
-  const stepZoom = (delta: number) => {
-    const next = Math.min(
-      MAX_ZOOM_DISTANCE,
-      Math.max(MIN_ZOOM_DISTANCE, Number((settings.zoomDistance + delta).toFixed(2))),
-    );
-    onUpdate({ zoomDistance: next });
+  const toggleDrawer = (drawer: "targets" | "layers") => {
+    setOpenDrawer((prev) => (prev === drawer ? null : drawer));
   };
 
   return (
-    <div className="scene-controls-dock">
-      {isOpen && (
-        <div className="scene-controls-panel" aria-label="Scene settings">
-          <div className="control-row">
-            <span className="control-label">ORBIT</span>
-            <div className="control-group">
-              <button
-                type="button"
-                className={`control-chip ${settings.autoRotate ? "is-on" : ""}`}
-                onClick={() => onUpdate({ autoRotate: !settings.autoRotate })}
-              >
-                {settings.autoRotate ? "AUTO" : "PAUSED"}
-              </button>
-              <button
-                type="button"
-                className="control-icon-btn"
-                onClick={() => stepZoom(-0.45)}
-                disabled={settings.zoomDistance <= MIN_ZOOM_DISTANCE}
-                aria-label="Zoom in"
-              >
-                +
-              </button>
-              <button
-                type="button"
-                className="control-icon-btn"
-                onClick={() => stepZoom(0.45)}
-                disabled={settings.zoomDistance >= MAX_ZOOM_DISTANCE}
-                aria-label="Zoom out"
-              >
-                −
-              </button>
+    <div className="instrument-dock">
+      {openDrawer === "targets" && (
+        <div className="dock-popover" aria-label="Surface and orbital targets">
+          <div className="dock-popover-section">
+            <span className="dock-popover-title">Landmarks</span>
+            <div className="dock-target-list">
+              {landmarks.map((landmark) => (
+                <button
+                  key={landmark.id}
+                  type="button"
+                  className={`dock-target-item ${
+                    activeLandmark?.id === landmark.id ? "is-selected" : ""
+                  }`}
+                  onClick={() => {
+                    onSelectLandmark(landmark);
+                    setOpenDrawer(null);
+                  }}
+                >
+                  <span className="mono">{landmark.code}</span>
+                  <span>{landmark.name}</span>
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="control-row">
-            <label className="control-label" htmlFor="solar-angle">
-              SOLAR PHASE
-            </label>
-            <input
-              id="solar-angle"
-              type="range"
-              min={0}
-              max={360}
-              value={settings.solarAngleDeg}
-              onChange={(e) =>
-                onUpdate({ solarAngleDeg: Number(e.target.value) })
-              }
-              className="control-slider"
-            />
-          </div>
-
-          <div className="control-row">
-            <span className="control-label">LAYERS</span>
-            <div className="control-group">
+          {settings.showIss && (
+            <div className="dock-popover-section">
+              <span className="dock-popover-title">Orbital</span>
               <button
                 type="button"
-                className={`control-chip ${settings.showClouds ? "is-on" : ""}`}
+                className={`dock-target-item ${isIssSelected ? "is-selected" : ""}`}
+                onClick={() => {
+                  onSelectIss();
+                  setOpenDrawer(null);
+                }}
+              >
+                <span className="mono">ISS</span>
+                <span>International Space Station</span>
+              </button>
+            </div>
+          )}
+
+          {settings.showEvents && events.length > 0 && (
+            <div className="dock-popover-section">
+              <span className="dock-popover-title">
+                Active Earth Events (NASA EONET)
+              </span>
+              <div className="dock-target-list">
+                {events.slice(0, 4).map((ev) => (
+                  <button
+                    key={ev.id}
+                    type="button"
+                    className={`dock-target-item ${
+                      activeEvent?.id === ev.id ? "is-selected" : ""
+                    }`}
+                    onClick={() => {
+                      onSelectEvent(ev);
+                      setOpenDrawer(null);
+                    }}
+                  >
+                    <span className="mono">●</span>
+                    <span>{ev.title}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {openDrawer === "layers" && (
+        <div className="dock-popover" aria-label="Visual layers and solar time">
+          <div className="dock-popover-section">
+            <span className="dock-popover-title">Solar Illumination</span>
+            <div className="dock-solar-row">
+              <button
+                type="button"
+                className={`dock-btn ${settings.liveUtcSun ? "is-active" : ""}`}
+                onClick={() => onUpdate({ liveUtcSun: !settings.liveUtcSun })}
+              >
+                {settings.liveUtcSun ? "Live UTC" : "Manual"}
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={24}
+                step={0.25}
+                value={settings.solarHourUtc}
+                disabled={settings.liveUtcSun}
+                onChange={(e) =>
+                  onUpdate({
+                    liveUtcSun: false,
+                    solarHourUtc: Number(e.target.value),
+                  })
+                }
+                aria-label="Manual UTC solar hour"
+                className="dock-slider"
+              />
+              <span className="mono dock-solar-val">{utcLabel}</span>
+            </div>
+          </div>
+
+          <div className="dock-popover-section">
+            <span className="dock-popover-title">Scene Layers</span>
+            <div className="dock-layer-grid">
+              <button
+                type="button"
+                className={`dock-btn ${settings.showClouds ? "is-active" : ""}`}
                 onClick={() => onUpdate({ showClouds: !settings.showClouds })}
               >
-                CLOUDS
+                Clouds
               </button>
               <button
                 type="button"
-                className={`control-chip ${settings.showCityLights ? "is-on" : ""}`}
+                className={`dock-btn ${settings.showCityLights ? "is-active" : ""}`}
                 onClick={() =>
                   onUpdate({ showCityLights: !settings.showCityLights })
                 }
               >
-                LIGHTS
+                City Lights
               </button>
               <button
                 type="button"
-                className={`control-chip ${settings.showMoon ? "is-on" : ""}`}
+                className={`dock-btn ${settings.showMoon ? "is-active" : ""}`}
                 onClick={() => onUpdate({ showMoon: !settings.showMoon })}
               >
-                MOON
+                Moon
               </button>
               <button
                 type="button"
-                className={`control-chip ${settings.showIss ? "is-on" : ""}`}
+                className={`dock-btn ${settings.showIss ? "is-active" : ""}`}
                 onClick={() => onUpdate({ showIss: !settings.showIss })}
               >
-                ISS
+                ISS Track
+              </button>
+              <button
+                type="button"
+                className={`dock-btn ${settings.showEvents ? "is-active" : ""}`}
+                onClick={() => onUpdate({ showEvents: !settings.showEvents })}
+              >
+                EONET Events
               </button>
             </div>
           </div>
         </div>
       )}
 
-      <div className="scene-controls-bar">
-        <button
-          type="button"
-          className={`control-chip ${settings.audioEnabled ? "is-on" : ""}`}
-          onClick={onToggleAudio}
-          aria-pressed={settings.audioEnabled}
-        >
-          {settings.audioEnabled ? "AUDIO · ON" : "AUDIO · OFF"}
-        </button>
+      <div className="dock-rail">
+        <div className="dock-group">
+          {ALTITUDE_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              className={`dock-btn ${
+                Math.abs(settings.zoomDistance - preset.distance) < 0.25
+                  ? "is-active"
+                  : ""
+              }`}
+              onClick={() => onUpdate({ zoomDistance: preset.distance })}
+              title={`Set view altitude to ${preset.altitudeLabel}`}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
 
-        <button
-          type="button"
-          className={`control-chip ${isOpen ? "is-on" : ""}`}
-          onClick={() => setIsOpen((v) => !v)}
-          aria-expanded={isOpen}
-        >
-          {isOpen ? "CLOSE CONTROLS" : "SCENE CONTROLS"}
-        </button>
+        <div className="dock-divider" />
+
+        <div className="dock-group">
+          <button
+            type="button"
+            className={`dock-btn ${settings.autoRotate ? "is-active" : ""}`}
+            onClick={() => onUpdate({ autoRotate: !settings.autoRotate })}
+          >
+            {settings.autoRotate ? "Spin" : "Hold"}
+          </button>
+
+          <button
+            type="button"
+            className={`dock-btn ${openDrawer === "targets" ? "is-active" : ""}`}
+            onClick={() => toggleDrawer("targets")}
+          >
+            Targets
+          </button>
+
+          <button
+            type="button"
+            className={`dock-btn ${openDrawer === "layers" ? "is-active" : ""}`}
+            onClick={() => toggleDrawer("layers")}
+          >
+            Environment
+          </button>
+
+          <button
+            type="button"
+            className={`dock-btn ${settings.audioEnabled ? "is-active" : ""}`}
+            onClick={onToggleAudio}
+          >
+            {settings.audioEnabled ? "Sound On" : "Sound Off"}
+          </button>
+        </div>
       </div>
     </div>
   );
