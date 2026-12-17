@@ -175,8 +175,28 @@ const SpaceScene = memo(function SpaceScene({
     ).normalize();
   }, [settings.liveUtcSun, settings.solarHourUtc, solarDeclinationDeg]);
 
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    // Allow two-finger touch pinch & trackpad pinch (ctrlKey) at all times,
+    // while letting normal mouse-wheel scroll the page unless in Zen mode.
+    const handleWheelCapture = (e: WheelEvent) => {
+      if (!settings.zenMode && !e.ctrlKey && !e.metaKey) {
+        e.stopPropagation();
+      }
+    };
+
+    el.addEventListener("wheel", handleWheelCapture, { capture: true, passive: true });
+    return () => {
+      el.removeEventListener("wheel", handleWheelCapture, { capture: true });
+    };
+  }, [settings.zenMode]);
+
   return (
-    <>
+    <div ref={containerRef} style={{ width: "100%", height: "100%" }}>
       <SceneLoader />
 
       <Canvas
@@ -217,14 +237,14 @@ const SpaceScene = memo(function SpaceScene({
 
         <OrbitControls
           enablePan={false}
-          enableZoom={settings.zenMode}
+          enableZoom
           minDistance={MIN_ZOOM_DISTANCE}
           maxDistance={MAX_ZOOM_DISTANCE}
           enableDamping
           dampingFactor={0.05}
         />
       </Canvas>
-    </>
+    </div>
   );
 });
 
