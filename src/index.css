@@ -1,0 +1,617 @@
+/* =========================================
+   ORBIT — GLOBAL FOUNDATION
+========================================= */
+
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #f4f6fa;
+  background: #02040a;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+html {
+  background: #02040a;
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow: hidden;
+  background: #02040a;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* =========================================
+   MAIN APPLICATION
+========================================= */
+
+.orbit-app {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  isolation: isolate;
+  scroll-behavior: smooth;
+  background: #02040a;
+  scrollbar-width: thin;
+  scrollbar-color: #354052 #02040a;
+}
+
+.orbit-app::-webkit-scrollbar {
+  width: 5px;
+}
+
+.orbit-app::-webkit-scrollbar-track {
+  background: #02040a;
+}
+
+.orbit-app::-webkit-scrollbar-thumb {
+  background: #354052;
+}
+
+/* =========================================
+   3D SPACE BACKGROUND
+========================================= */
+
+.space-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #02040a;
+  pointer-events: none;
+}
+
+.space-background canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* =========================================
+   INTERFACE LAYER
+========================================= */
+
+.interface-layer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  pointer-events: none;
+}
+
+.interface-layer a {
+  pointer-events: auto;
+}
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+.orbit-navigation {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 32px 7.5%;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  pointer-events: auto;
+}
+
+.orbit-logo {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #ffffff;
+}
+
+.orbit-logo span {
+  color: #4b9cff;
+}
+
+.nav-center,
+.nav-right {
+  display: flex;
+  align-items: center;
+}
+
+.nav-center {
+  gap: 11px;
+  color: rgba(230, 238, 250, 0.58);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.nav-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #65b6ff;
+  box-shadow: 0 0 12px rgba(76, 163, 255, 0.8);
+}
+
+.nav-right {
+  gap: 30px;
+}
+
+.nav-edition {
+  color: rgba(230, 238, 250, 0.48);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.nav-explore {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 17px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  transition:
+    background 250ms ease,
+    border-color 250ms ease;
+}
+
+.nav-explore:hover {
+  border-color: rgba(111, 181, 255, 0.8);
+  background: rgba(65, 139, 220, 0.12);
+}
+
+.nav-explore span {
+  color: #80bdff;
+  font-size: 15px;
+}
+
+/* =========================================
+   HERO SECTION
+========================================= */
+
+.hero-content {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  pointer-events: none;
+}
+
+.hero-topline {
+  position: absolute;
+  top: 17%;
+  left: 7.5%;
+  display: flex;
+  justify-content: space-between;
+  width: min(55%, 680px);
+  color: rgba(226, 236, 250, 0.62);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.hero-heading {
+  position: absolute;
+  top: 39%;
+  left: 7.5%;
+  z-index: 3;
+  width: 48%;
+  max-width: 680px;
+  transform: translateY(-50%);
+}
+
+.hero-kicker {
+  display: block;
+  margin-bottom: 24px;
+  color: #8dbcf0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+}
+
+.hero-heading h1 {
+  color: #f5f7fb;
+  font-size: clamp(48px, 5.5vw, 76px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.065em;
+}
+
+.hero-heading h1 span {
+  color: rgba(225, 235, 248, 0.78);
+  font-weight: 400;
+}
+
+/* =========================================
+   HERO BOTTOM
+========================================= */
+
+.hero-bottom {
+  position: absolute;
+  right: 7.5%;
+  bottom: 15%;
+  left: 7.5%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.hero-bottom p {
+  color: rgba(222, 232, 246, 0.68);
+  font-size: 12px;
+  line-height: 1.9;
+  letter-spacing: 0.025em;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  pointer-events: auto;
+}
+
+.cta-circle {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(142, 194, 255, 0.65);
+  border-radius: 50%;
+  color: #a8d3ff;
+  font-size: 17px;
+  transition:
+    background 250ms ease,
+    transform 250ms ease;
+}
+
+.hero-cta:hover .cta-circle {
+  transform: translate(3px, -3px);
+  background: rgba(76, 151, 235, 0.16);
+}
+
+/* =========================================
+   HERO FOOTER
+========================================= */
+
+.hero-footer {
+  position: absolute;
+  right: 7.5%;
+  bottom: 30px;
+  left: 7.5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+  color: rgba(218, 230, 245, 0.45);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.17em;
+}
+
+/* =========================================
+   EXPLORATION SECTION
+========================================= */
+
+.explore-section {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 120px 12%;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    rgba(2, 4, 10, 0.98) 0%,
+    rgba(2, 4, 10, 0.92) 55%,
+    rgba(2, 4, 10, 0.76) 100%
+  );
+}
+
+.explore-inner {
+  width: 100%;
+  max-width: 760px;
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 1s ease,
+    transform 1s ease;
+}
+
+.explore-inner.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.explore-label {
+  display: block;
+  margin-bottom: 35px;
+  color: #82baff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+.explore-inner h2 {
+  margin-bottom: 30px;
+  color: #f2f5fa;
+  font-size: clamp(42px, 6vw, 78px);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+}
+
+.explore-inner h2 span {
+  color: rgba(220, 231, 246, 0.62);
+  font-weight: 400;
+}
+
+.explore-inner p {
+  max-width: 490px;
+  color: rgba(220, 231, 246, 0.65);
+  font-size: 14px;
+  line-height: 2;
+}
+
+/* =========================================
+   PLANETARY STATISTICS
+========================================= */
+
+.explore-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: 65px;
+  padding-top: 25px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.explore-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.explore-stats strong {
+  color: #eaf3ff;
+  font-size: clamp(22px, 3vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+
+.explore-stats span {
+  color: rgba(220, 231, 246, 0.46);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+  .orbit-navigation {
+    padding: 26px 5%;
+  }
+
+  .hero-topline {
+    left: 5%;
+    width: 65%;
+  }
+
+  .hero-heading {
+    left: 5%;
+    width: 88%;
+  }
+
+  .hero-bottom {
+    right: 5%;
+    left: 5%;
+  }
+
+  .hero-footer {
+    right: 5%;
+    left: 5%;
+  }
+
+  .explore-section {
+    padding: 100px 8%;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+  .orbit-navigation {
+    padding: 23px 6%;
+  }
+
+  .orbit-logo {
+    font-size: 19px;
+  }
+
+  .nav-center,
+  .nav-edition {
+    display: none;
+  }
+
+  .nav-explore {
+    padding: 10px 13px;
+    font-size: 8px;
+  }
+
+  .hero-topline {
+    top: 15%;
+    left: 6%;
+    width: 88%;
+    font-size: 8px;
+    letter-spacing: 0.13em;
+  }
+
+  .hero-heading {
+    top: 40%;
+    left: 6%;
+    width: 90%;
+  }
+
+  .hero-kicker {
+    margin-bottom: 18px;
+    font-size: 8px;
+  }
+
+  .hero-heading h1 {
+    font-size: clamp(42px, 11vw, 66px);
+    line-height: 0.98;
+  }
+
+  .hero-bottom {
+    right: 6%;
+    bottom: 15%;
+    left: 6%;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .hero-bottom p {
+    font-size: 11px;
+  }
+
+  .hero-footer {
+    right: 6%;
+    bottom: 20px;
+    left: 6%;
+    font-size: 7px;
+    letter-spacing: 0.09em;
+  }
+
+  .hero-footer span:nth-child(2) {
+    display: none;
+  }
+
+  .explore-section {
+    min-height: 100svh;
+    padding: 100px 7%;
+  }
+
+  .explore-inner h2 {
+    font-size: clamp(40px, 10vw, 60px);
+  }
+
+  .explore-inner p {
+    font-size: 12px;
+  }
+
+  .explore-stats {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-top: 40px;
+  }
+}
+
+/* =========================================
+   SHORT SCREENS
+========================================= */
+
+@media (max-height: 650px) and (min-width: 601px) {
+  .hero-topline {
+    top: 18%;
+  }
+
+  .hero-heading {
+    top: 43%;
+    left: 7.5%;
+    width: 54%;
+    max-width: 760px;
+  }
+}
+
+/* =========================================
+   CINEMATIC HERO ENTRANCE
+========================================= */
+
+@keyframes orbitFadeUp {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.orbit-navigation {
+  animation: orbitFadeUp 1s ease both;
+}
+
+.hero-topline {
+  animation: orbitFadeUp 1s ease 0.2s both;
+}
+
+.hero-heading {
+  animation: orbitFadeUp 1.2s ease 0.35s both;
+}
+
+.hero-footer {
+  animation: orbitFadeUp 1s ease 0.8s both;
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
