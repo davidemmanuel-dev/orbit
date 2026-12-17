@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { memo, Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, useProgress } from "@react-three/drei";
 import * as THREE from "three";
@@ -143,7 +143,7 @@ interface SpaceSceneProps {
   onRegisterCapture: (captureFn: () => void) => void;
 }
 
-export default function SpaceScene({
+const SpaceScene = memo(function SpaceScene({
   settings,
   solarDeclinationDeg,
   issTelemetry,
@@ -179,7 +179,7 @@ export default function SpaceScene({
 
       <Canvas
         camera={{ position: [0, 0, 4.4], fov: 44 }}
-        dpr={[1, 1.5]}
+        dpr={[1, 1.25]}
         gl={{
           antialias: true,
           powerPreference: "high-performance",
@@ -223,4 +223,6 @@ export default function SpaceScene({
       </Canvas>
     </>
   );
-}
+});
+
+export default SpaceScene;

@@ -21,13 +21,22 @@ const AXIAL_TILT_RAD = THREE.MathUtils.degToRad(-23.4);
 const EARTH_SURFACE_VERTEX_SHADER = /* glsl */ `
   varying vec2 vUv;
   varying vec3 vWorldNormal;
+  varying vec3 vWorldTangent;
+  varying vec3 vWorldBitangent;
   varying vec3 vWorldPosition;
 
   void main() {
     vUv = uv;
     vec4 worldPosition = modelMatrix * vec4(position, 1.0);
     vWorldPosition = worldPosition.xyz;
-    vWorldNormal = normalize(mat3(modelMatrix) * normal);
+    vec3 worldNormal = normalize(mat3(modelMatrix) * normal);
+    vWorldNormal = worldNormal;
+
+    vec3 up = abs(worldNormal.y) < 0.999 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+    vec3 tangent = normalize(cross(up, worldNormal));
+    vWorldTangent = tangent;
+    vWorldBitangent = cross(worldNormal, tangent);
+
     gl_Position = projectionMatrix * viewMatrix * worldPosition;
   }
 `;
@@ -45,34 +54,24 @@ const EARTH_SURFACE_FRAGMENT_SHADER = /* glsl */ `
 
   varying vec2 vUv;
   varying vec3 vWorldNormal;
+  varying vec3 vWorldTangent;
+  varying vec3 vWorldBitangent;
   varying vec3 vWorldPosition;
-
-  vec3 perturbNormalArb(vec3 surfPos, vec3 surfNorm, vec3 mapN, vec2 uv) {
-    vec3 q0 = dFdx(surfPos);
-    vec3 q1 = dFdy(surfPos);
-    vec2 st0 = dFdx(uv);
-    vec2 st1 = dFdy(uv);
-
-    float det = st1.t * st0.s - st0.t * st1.s;
-    if (abs(det) < 1e-8) return normalize(surfNorm);
-    float signDet = det < 0.0 ? -1.0 : 1.0;
-
-    vec3 S = normalize((q0 * st1.t - q1 * st0.t) * signDet);
-    vec3 T = normalize((-q0 * st1.s + q1 * st0.s) * signDet);
-    vec3 N = normalize(surfNorm);
-
-    return normalize(mat3(S, T, N) * mapN);
-  }
 
   void main() {
     vec3 geoNormal = normalize(vWorldNormal);
     vec3 viewDir = normalize(cameraPosition - vWorldPosition);
     vec3 sunDir = normalize(uSunDirection);
 
-    // Tangent-space terrain relief from normal map
+    // Analytical tangent-space terrain relief from normal map
     vec3 mapN = texture2D(uNormalMap, vUv).xyz * 2.0 - 1.0;
     mapN.xy *= 0.85;
-    vec3 shadedNormal = perturbNormalArb(vWorldPosition, geoNormal, mapN, vUv);
+    mat3 tbn = mat3(
+      normalize(vWorldTangent),
+      normalize(vWorldBitangent),
+      geoNormal
+    );
+    vec3 shadedNormal = normalize(tbn * mapN);
 
     float geoSunDot = dot(geoNormal, sunDir);
     float reliefSunDot = max(dot(shadedNormal, sunDir), 0.0);
@@ -265,7 +264,7 @@ export default function Earth({
   const gl = useThree((state) => state.gl);
 
   const base = import.meta.env.BASE_URL;
-  const maxAnisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
+  const maxAnisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy());
 
   const [earthMap, nightMap, normalMap, specularMap, cloudMap] = useTexture(
     [
@@ -429,9 +428,9 @@ export default function Earth({
       cloudsMesh.current.rotation.y += delta * 0.015;
     }
 
-    // Update live sub-camera geographic coordinates at ~8 Hz
+    // Update live sub-camera geographic coordinates at ~2 Hz to keep React idle
     const elapsed = state.clock.elapsedTime;
-    if (elapsed - lastTelemetryRef.current > 0.12) {
+    if (elapsed - lastTelemetryRef.current > 0.5) {
       lastTelemetryRef.current = elapsed;
       const localCamDir = camSubpointVec.current.copy(state.camera.position);
       spinGroup.current.worldToLocal(localCamDir);
@@ -440,7 +439,11 @@ export default function Earth({
       const altitudeKm = Math.round(
         Math.max(380, (dist - earthScale) * 9800),
       );
-      onCameraTelemetry({ lat, lon, altitudeKm });
+      onCameraTelemetry({
+        lat: Number(lat.toFixed(1)),
+        lon: Number(lon.toFixed(1)),
+        altitudeKm,
+      });
     }
   });
 
@@ -449,7 +452,7 @@ export default function Earth({
       <group rotation={[0, 0, AXIAL_TILT_RAD]}>
         <group ref={spinGroup}>
           <mesh>
-            <sphereGeometry args={[1, 128, 128]} />
+            <sphereGeometry args={[1, 64, 64]} />
             <shaderMaterial
               ref={earthSurfaceMat}
               vertexShader={EARTH_SURFACE_VERTEX_SHADER}
@@ -460,7 +463,7 @@ export default function Earth({
 
           {settings.showClouds && (
             <mesh ref={cloudsMesh}>
-              <sphereGeometry args={[1.011, 128, 128]} />
+              <sphereGeometry args={[1.011, 64, 64]} />
               <shaderMaterial
                 ref={cloudsMat}
                 vertexShader={CLOUDS_VERTEX_SHADER}
@@ -495,7 +498,7 @@ export default function Earth({
         </group>
 
         <mesh>
-          <sphereGeometry args={[1.016, 96, 96]} />
+          <sphereGeometry args={[1.016, 64, 64]} />
           <shaderMaterial
             ref={innerAtmoMat}
             vertexShader={ATMOSPHERE_VERTEX_SHADER}
@@ -508,7 +511,7 @@ export default function Earth({
         </mesh>
 
         <mesh scale={1.068}>
-          <sphereGeometry args={[1, 96, 96]} />
+          <sphereGeometry args={[1, 64, 64]} />
           <shaderMaterial
             ref={outerHaloMat}
             vertexShader={ATMOSPHERE_VERTEX_SHADER}

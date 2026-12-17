@@ -91,28 +91,38 @@ function App() {
     });
   };
 
-  const handleSelectLandmark = (landmark: Landmark) => {
+  const handleSelectLandmark = useCallback((landmark: Landmark) => {
     spaceAudio.playChime();
     setIsIssSelected(false);
     setActiveEvent(null);
     setActiveLandmark((current) =>
       current?.id === landmark.id ? null : landmark,
     );
-  };
+  }, []);
 
-  const handleSelectEvent = (event: EarthEvent) => {
+  const handleSelectEvent = useCallback((event: EarthEvent) => {
     spaceAudio.playChime();
     setIsIssSelected(false);
     setActiveLandmark(null);
     setActiveEvent((current) => (current?.id === event.id ? null : event));
-  };
+  }, []);
 
-  const handleSelectIss = () => {
+  const handleSelectIss = useCallback(() => {
     spaceAudio.playChime();
     setActiveLandmark(null);
     setActiveEvent(null);
     setIsIssSelected((current) => !current);
-  };
+  }, []);
+
+  const handleCameraTelemetry = useCallback((next: CameraTelemetry) => {
+    setCameraTelemetry((prev) =>
+      prev.lat === next.lat &&
+      prev.lon === next.lon &&
+      prev.altitudeKm === next.altitudeKm
+        ? prev
+        : next,
+    );
+  }, []);
 
   const handleClearSelection = () => {
     setActiveLandmark(null);
@@ -147,7 +157,7 @@ function App() {
               onSelectLandmark={handleSelectLandmark}
               onSelectEvent={handleSelectEvent}
               onSelectIss={handleSelectIss}
-              onCameraTelemetry={setCameraTelemetry}
+              onCameraTelemetry={handleCameraTelemetry}
               onRegisterCapture={handleRegisterCapture}
             />
           </Suspense>

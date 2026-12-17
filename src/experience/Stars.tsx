@@ -54,7 +54,7 @@ const GALACTIC_AXIS = new THREE.Vector3(0.45, 0.78, -0.42).normalize();
 const GALACTIC_U = new THREE.Vector3(1, 0, 0).cross(GALACTIC_AXIS).normalize();
 const GALACTIC_V = GALACTIC_AXIS.clone().cross(GALACTIC_U).normalize();
 
-function createStarData(count = 2600) {
+function createStarData(count = 1500) {
   const positions = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
   const colors = new Float32Array(count * 3);
@@ -119,7 +119,7 @@ export default function Stars() {
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
-      uPixelRatio: { value: typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 1.5) : 1 },
+      uPixelRatio: { value: typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 1.25) : 1 },
     }),
     [],
   );
