@@ -3,6 +3,7 @@ import { type CameraTelemetry } from "../experience/sceneConfig";
 interface NavigationProps {
   cameraTelemetry: CameraTelemetry;
   utcLabel: string;
+  localTimeLabel: string;
   onCapture: () => void;
   onToggleZen: () => void;
 }
@@ -14,6 +15,7 @@ function formatAxis(val: number, pos: string, neg: string) {
 export default function Navigation({
   cameraTelemetry,
   utcLabel,
+  localTimeLabel,
   onCapture,
   onToggleZen,
 }: NavigationProps) {
@@ -30,6 +32,8 @@ export default function Navigation({
         </span>
         <span className="nav-sep">/</span>
         <span>ALT {cameraTelemetry.altitudeKm.toLocaleString()} KM</span>
+        <span className="nav-sep">/</span>
+        <span>{localTimeLabel}</span>
         <span className="nav-sep">/</span>
         <span>{utcLabel}</span>
       </div>

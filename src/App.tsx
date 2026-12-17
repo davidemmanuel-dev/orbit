@@ -36,7 +36,7 @@ function App() {
   useEffect(() => {
     const timer = window.setInterval(() => {
       setNow(new Date());
-    }, 30000);
+    }, 10000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -73,6 +73,13 @@ function App() {
     now,
     settings.liveUtcSun ? null : settings.solarHourUtc,
   );
+
+  const localTimeLabel = now.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZoneName: "short",
+  });
 
   const handleUpdateSettings = (patch: Partial<SceneSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
@@ -178,6 +185,7 @@ function App() {
         <Navigation
           cameraTelemetry={cameraTelemetry}
           utcLabel={solarState.utcLabel}
+          localTimeLabel={localTimeLabel}
           onCapture={handleCapture}
           onToggleZen={() =>
             handleUpdateSettings({ zenMode: !settings.zenMode })

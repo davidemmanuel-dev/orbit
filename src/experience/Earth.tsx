@@ -257,7 +257,7 @@ export default function Earth({
   const innerAtmoMat = useRef<THREE.ShaderMaterial>(null);
   const outerHaloMat = useRef<THREE.ShaderMaterial>(null);
   const lastTelemetryRef = useRef(0);
-  const hasAlignedUtcRef = useRef(false);
+  const lastUtcSyncRef = useRef(-10);
   const camSubpointVec = useRef(new THREE.Vector3());
 
   const viewport = useThree((state) => state.viewport);
@@ -335,14 +335,6 @@ export default function Earth({
 
   useFrame((state, delta) => {
     if (!earthGroup.current || !spinGroup.current) return;
-
-    if (!hasAlignedUtcRef.current) {
-      hasAlignedUtcRef.current = true;
-      const utcSolar = computeSolarState(new Date(), null);
-      const subsolarPhi = THREE.MathUtils.degToRad(utcSolar.subsolarLonDeg + 180);
-      const worldSunAzimuth = Math.atan2(sunDirection.z, -sunDirection.x);
-      spinGroup.current.rotation.y = worldSunAzimuth - subsolarPhi;
-    }
 
     if (earthSurfaceMat.current) {
       earthSurfaceMat.current.uniforms.uSunDirection.value.copy(sunDirection);
@@ -422,6 +414,15 @@ export default function Earth({
       spinGroup.current.rotation.y += shortestDiff * Math.min(1, delta * 3.2);
     } else if (settings.autoRotate) {
       spinGroup.current.rotation.y += delta * 0.065;
+    } else if (state.clock.elapsedTime - lastUtcSyncRef.current > 1.0) {
+      lastUtcSyncRef.current = state.clock.elapsedTime;
+      const utcSolar = computeSolarState(
+        new Date(),
+        settings.liveUtcSun ? null : settings.solarHourUtc,
+      );
+      const subsolarPhi = THREE.MathUtils.degToRad(utcSolar.subsolarLonDeg + 180);
+      const worldSunAzimuth = Math.atan2(sunDirection.z, -sunDirection.x);
+      spinGroup.current.rotation.y = worldSunAzimuth - subsolarPhi;
     }
 
     if (cloudsMesh.current && settings.showClouds) {

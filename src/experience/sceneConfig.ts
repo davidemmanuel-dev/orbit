@@ -34,7 +34,7 @@ export interface SceneSettings {
 }
 
 export const DEFAULT_SCENE_SETTINGS: SceneSettings = {
-  autoRotate: true,
+  autoRotate: false,
   showClouds: true,
   showCityLights: true,
   showMoon: true,

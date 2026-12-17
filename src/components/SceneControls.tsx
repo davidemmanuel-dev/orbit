@@ -215,10 +215,11 @@ export default function SceneControls({
         <div className="dock-group">
           <button
             type="button"
-            className={`dock-btn ${settings.autoRotate ? "is-active" : ""}`}
+            className={`dock-btn ${!settings.autoRotate ? "is-active" : ""}`}
             onClick={() => onUpdate({ autoRotate: !settings.autoRotate })}
+            title="Toggle between real-time Earth rotation and fast demo spin"
           >
-            {settings.autoRotate ? "Spin" : "Hold"}
+            {settings.autoRotate ? "Demo Spin" : "Real-Time"}
           </button>
 
           <button
