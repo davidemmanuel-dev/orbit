@@ -14,7 +14,7 @@ export interface AltitudePreset {
 }
 
 export const ALTITUDE_PRESETS: AltitudePreset[] = [
-  { id: "leo", label: "LEO", altitudeLabel: "408 KM", distance: 2.7 },
+  { id: "leo", label: "LEO", altitudeLabel: "408 KM", distance: 1.85 },
   { id: "orbital", label: "ORBIT", altitudeLabel: "22,400 KM", distance: 4.4 },
   { id: "lunar", label: "SYSTEM", altitudeLabel: "384,400 KM", distance: 6.1 },
 ];
@@ -47,6 +47,6 @@ export const DEFAULT_SCENE_SETTINGS: SceneSettings = {
   zenMode: false,
 };
 
-export const MIN_ZOOM_DISTANCE = 2.6;
+export const MIN_ZOOM_DISTANCE = 1.65;
 export const MAX_ZOOM_DISTANCE = 6.3;
 

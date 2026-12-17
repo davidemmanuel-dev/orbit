@@ -4,7 +4,7 @@ import { OrbitControls, useProgress } from "@react-three/drei";
 import * as THREE from "three";
 
 import Earth from "./Earth";
-import { type Landmark } from "./landmarksData";
+import { type Continent, type Landmark } from "./landmarksData";
 import {
   type CameraTelemetry,
   MAX_ZOOM_DISTANCE,
@@ -134,6 +134,7 @@ interface SpaceSceneProps {
   issTelemetry: IssTelemetry;
   events: EarthEvent[];
   activeLandmark: Landmark | null;
+  activeContinent: Continent | null;
   activeEvent: EarthEvent | null;
   isIssSelected: boolean;
   onSelectLandmark: (landmark: Landmark) => void;
@@ -149,6 +150,7 @@ const SpaceScene = memo(function SpaceScene({
   issTelemetry,
   events,
   activeLandmark,
+  activeContinent,
   activeEvent,
   isIssSelected,
   onSelectLandmark,
@@ -203,6 +205,7 @@ const SpaceScene = memo(function SpaceScene({
             issTelemetry={issTelemetry}
             events={events}
             activeLandmark={activeLandmark}
+            activeContinent={activeContinent}
             activeEvent={activeEvent}
             isIssSelected={isIssSelected}
             onSelectLandmark={onSelectLandmark}
@@ -214,7 +217,7 @@ const SpaceScene = memo(function SpaceScene({
 
         <OrbitControls
           enablePan={false}
-          enableZoom={false}
+          enableZoom={settings.zenMode}
           minDistance={MIN_ZOOM_DISTANCE}
           maxDistance={MAX_ZOOM_DISTANCE}
           enableDamping

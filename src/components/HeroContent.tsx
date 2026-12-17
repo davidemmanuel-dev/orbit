@@ -1,4 +1,4 @@
-import { type Landmark } from "../experience/landmarksData";
+import { type Continent, type Landmark } from "../experience/landmarksData";
 import { type SceneSettings } from "../experience/sceneConfig";
 import { type EarthEvent } from "../hooks/useEonetEvents";
 import { type IssTelemetry } from "../hooks/useIssPosition";
@@ -6,14 +6,17 @@ import SceneControls from "./SceneControls";
 
 interface HeroContentProps {
   landmarks: Landmark[];
+  continents: Continent[];
   events: EarthEvent[];
   activeLandmark: Landmark | null;
+  activeContinent: Continent | null;
   activeEvent: EarthEvent | null;
   isIssSelected: boolean;
   issTelemetry: IssTelemetry;
   settings: SceneSettings;
   utcLabel: string;
   onSelectLandmark: (landmark: Landmark) => void;
+  onSelectContinent: (continent: Continent) => void;
   onSelectEvent: (event: EarthEvent) => void;
   onSelectIss: () => void;
   onClearSelection: () => void;
@@ -28,21 +31,26 @@ function formatCoord(value: number, posLabel: string, negLabel: string) {
 
 export default function HeroContent({
   landmarks,
+  continents,
   events,
   activeLandmark,
+  activeContinent,
   activeEvent,
   isIssSelected,
   issTelemetry,
   settings,
   utcLabel,
   onSelectLandmark,
+  onSelectContinent,
   onSelectEvent,
   onSelectIss,
   onClearSelection,
   onUpdateSettings,
   onToggleAudio,
 }: HeroContentProps) {
-  const hasInspector = Boolean(activeLandmark || activeEvent || isIssSelected);
+  const hasInspector = Boolean(
+    activeLandmark || activeContinent || activeEvent || isIssSelected,
+  );
 
   return (
     <section className="hero-content">
@@ -91,6 +99,31 @@ export default function HeroContent({
               <p>{activeLandmark.summary}</p>
               <div className="mono inspector-metric">
                 {activeLandmark.metric}
+              </div>
+            </>
+          )}
+
+          {activeContinent && (
+            <>
+              <div className="inspector-top">
+                <span className="mono">CONTINENT · ZOOM VIEW</span>
+                <button
+                  type="button"
+                  className="inspector-close"
+                  onClick={onClearSelection}
+                  aria-label="Close continent telemetry"
+                >
+                  ×
+                </button>
+              </div>
+              <h2>{activeContinent.name}</h2>
+              <span className="mono inspector-coords">
+                {formatCoord(activeContinent.lat, "N", "S")} ·{" "}
+                {formatCoord(activeContinent.lon, "E", "W")}
+              </span>
+              <p>{activeContinent.summary}</p>
+              <div className="mono inspector-metric">
+                {activeContinent.area}
               </div>
             </>
           )}
@@ -162,14 +195,17 @@ export default function HeroContent({
       <SceneControls
         settings={settings}
         landmarks={landmarks}
+        continents={continents}
         events={events}
         activeLandmark={activeLandmark}
+        activeContinent={activeContinent}
         activeEvent={activeEvent}
         isIssSelected={isIssSelected}
         utcLabel={utcLabel}
         onUpdate={onUpdateSettings}
         onToggleAudio={onToggleAudio}
         onSelectLandmark={onSelectLandmark}
+        onSelectContinent={onSelectContinent}
         onSelectEvent={onSelectEvent}
         onSelectIss={onSelectIss}
       />

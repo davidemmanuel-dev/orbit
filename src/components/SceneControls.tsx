@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { type Landmark } from "../experience/landmarksData";
+import { type Continent, type Landmark } from "../experience/landmarksData";
 import {
   ALTITUDE_PRESETS,
+  MAX_ZOOM_DISTANCE,
+  MIN_ZOOM_DISTANCE,
   type SceneSettings,
 } from "../experience/sceneConfig";
 import { type EarthEvent } from "../hooks/useEonetEvents";
@@ -9,14 +11,17 @@ import { type EarthEvent } from "../hooks/useEonetEvents";
 interface SceneControlsProps {
   settings: SceneSettings;
   landmarks: Landmark[];
+  continents: Continent[];
   events: EarthEvent[];
   activeLandmark: Landmark | null;
+  activeContinent: Continent | null;
   activeEvent: EarthEvent | null;
   isIssSelected: boolean;
   utcLabel: string;
   onUpdate: (patch: Partial<SceneSettings>) => void;
   onToggleAudio: () => void;
   onSelectLandmark: (landmark: Landmark) => void;
+  onSelectContinent: (continent: Continent) => void;
   onSelectEvent: (event: EarthEvent) => void;
   onSelectIss: () => void;
 }
@@ -24,14 +29,17 @@ interface SceneControlsProps {
 export default function SceneControls({
   settings,
   landmarks,
+  continents,
   events,
   activeLandmark,
+  activeContinent,
   activeEvent,
   isIssSelected,
   utcLabel,
   onUpdate,
   onToggleAudio,
   onSelectLandmark,
+  onSelectContinent,
   onSelectEvent,
   onSelectIss,
 }: SceneControlsProps) {
@@ -43,10 +51,48 @@ export default function SceneControls({
     setOpenDrawer((prev) => (prev === drawer ? null : drawer));
   };
 
+  const stepZoom = (delta: number) => {
+    const next = Math.min(
+      MAX_ZOOM_DISTANCE,
+      Math.max(
+        MIN_ZOOM_DISTANCE,
+        Number((settings.zoomDistance + delta).toFixed(2)),
+      ),
+    );
+    onUpdate({ zoomDistance: next });
+  };
+
+  const zoomPercent = Math.round(
+    ((MAX_ZOOM_DISTANCE - settings.zoomDistance) /
+      (MAX_ZOOM_DISTANCE - MIN_ZOOM_DISTANCE)) *
+      100,
+  );
+
   return (
     <div className="instrument-dock">
       {openDrawer === "targets" && (
         <div className="dock-popover" aria-label="Surface and orbital targets">
+          <div className="dock-popover-section">
+            <span className="dock-popover-title">Continents (Zoom In)</span>
+            <div className="dock-layer-grid">
+              {continents.map((continent) => (
+                <button
+                  key={continent.id}
+                  type="button"
+                  className={`dock-btn ${
+                    activeContinent?.id === continent.id ? "is-active" : ""
+                  }`}
+                  onClick={() => {
+                    onSelectContinent(continent);
+                    setOpenDrawer(null);
+                  }}
+                >
+                  {continent.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="dock-popover-section">
             <span className="dock-popover-title">Landmarks</span>
             <div className="dock-target-list">
@@ -193,6 +239,32 @@ export default function SceneControls({
 
       <div className="dock-rail">
         <div className="dock-group">
+          <button
+            type="button"
+            className="dock-zoom-btn"
+            onClick={() => stepZoom(-0.55)}
+            disabled={settings.zoomDistance <= MIN_ZOOM_DISTANCE}
+            aria-label="Zoom in"
+            title="Zoom in"
+          >
+            +
+          </button>
+          <span className="mono dock-zoom-readout" title="Zoom level">
+            {zoomPercent}%
+          </span>
+          <button
+            type="button"
+            className="dock-zoom-btn"
+            onClick={() => stepZoom(0.55)}
+            disabled={settings.zoomDistance >= MAX_ZOOM_DISTANCE}
+            aria-label="Zoom out"
+            title="Zoom out"
+          >
+            −
+          </button>
+
+          <div className="dock-divider" />
+
           {ALTITUDE_PRESETS.map((preset) => (
             <button
               key={preset.id}

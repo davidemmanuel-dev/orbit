@@ -6,7 +6,7 @@ import * as THREE from "three";
 import EarthEvents from "./EarthEvents";
 import IssTracker from "./IssTracker";
 import Landmarks from "./Landmarks";
-import { type Landmark } from "./landmarksData";
+import { type Continent, type Landmark } from "./landmarksData";
 import Moon from "./Moon";
 import {
   type CameraTelemetry,
@@ -228,6 +228,7 @@ interface EarthProps {
   issTelemetry: IssTelemetry;
   events: EarthEvent[];
   activeLandmark: Landmark | null;
+  activeContinent: Continent | null;
   activeEvent: EarthEvent | null;
   isIssSelected: boolean;
   onSelectLandmark: (landmark: Landmark) => void;
@@ -242,6 +243,7 @@ export default function Earth({
   issTelemetry,
   events,
   activeLandmark,
+  activeContinent,
   activeEvent,
   isIssSelected,
   onSelectLandmark,
@@ -367,8 +369,12 @@ export default function Earth({
     const chapter2 = Math.min(1, Math.max(0, scrollRatio - 1));
     const chapter3 = Math.min(1, Math.max(0, scrollRatio - 2));
 
+    // Smoothly center Earth on screen when zooming in close to inspect continents
+    const closeZoomCenter = 1 - THREE.MathUtils.smoothstep(settings.zoomDistance, 2.1, 3.4);
+    const dynamicEarthX = THREE.MathUtils.lerp(earthX, 0, closeZoomCenter * 0.72);
+
     const targetX =
-      earthX +
+      dynamicEarthX +
       (isWideViewport
         ? -chapter1 * 0.28 + chapter2 * 0.22 - chapter3 * 0.14
         : 0);
@@ -391,13 +397,24 @@ export default function Earth({
       THREE.MathUtils.lerp(earthGroup.current.scale.x, targetScale, 0.08),
     );
 
+    const targetTiltX = activeContinent
+      ? THREE.MathUtils.degToRad(THREE.MathUtils.clamp(activeContinent.lat * 0.65, -45, 45))
+      : 0;
+    earthGroup.current.rotation.x = THREE.MathUtils.lerp(
+      earthGroup.current.rotation.x,
+      targetTiltX,
+      0.06,
+    );
+
     const focusLon = isIssSelected
       ? issTelemetry.lon
       : activeEvent
         ? activeEvent.lon
-        : activeLandmark
-          ? activeLandmark.lon
-          : null;
+        : activeContinent
+          ? activeContinent.lon
+          : activeLandmark
+            ? activeLandmark.lon
+            : null;
 
     if (focusLon !== null) {
       const phi = THREE.MathUtils.degToRad(focusLon + 180);

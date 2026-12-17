@@ -3,7 +3,12 @@ import Navigation from "./components/Navigation";
 import HeroContent from "./components/HeroContent";
 import ExploreSection from "./components/ExploreSection";
 import SceneBoundary from "./components/SceneBoundary";
-import { LANDMARKS, type Landmark } from "./experience/landmarksData";
+import {
+  CONTINENTS,
+  type Continent,
+  LANDMARKS,
+  type Landmark,
+} from "./experience/landmarksData";
 import {
   type CameraTelemetry,
   DEFAULT_SCENE_SETTINGS,
@@ -19,6 +24,7 @@ const SpaceScene = lazy(() => import("./experience/SpaceScene"));
 function App() {
   const [settings, setSettings] = useState<SceneSettings>(DEFAULT_SCENE_SETTINGS);
   const [activeLandmark, setActiveLandmark] = useState<Landmark | null>(null);
+  const [activeContinent, setActiveContinent] = useState<Continent | null>(null);
   const [activeEvent, setActiveEvent] = useState<EarthEvent | null>(null);
   const [isIssSelected, setIsIssSelected] = useState(false);
   const [cameraTelemetry, setCameraTelemetry] = useState<CameraTelemetry>({
@@ -53,6 +59,7 @@ function App() {
         setSettings((prev) => ({ ...prev, zenMode: !prev.zenMode }));
       } else if (e.key === "Escape") {
         setActiveLandmark(null);
+        setActiveContinent(null);
         setActiveEvent(null);
         setIsIssSelected(false);
         setSettings((prev) => (prev.zenMode ? { ...prev, zenMode: false } : prev));
@@ -101,22 +108,47 @@ function App() {
   const handleSelectLandmark = useCallback((landmark: Landmark) => {
     spaceAudio.playChime();
     setIsIssSelected(false);
+    setActiveContinent(null);
     setActiveEvent(null);
-    setActiveLandmark((current) =>
-      current?.id === landmark.id ? null : landmark,
-    );
+    setActiveLandmark((current) => {
+      const next = current?.id === landmark.id ? null : landmark;
+      if (next) {
+        setSettings((prev) => ({
+          ...prev,
+          zoomDistance: Math.min(prev.zoomDistance, 2.35),
+        }));
+      }
+      return next;
+    });
+  }, []);
+
+  const handleSelectContinent = useCallback((continent: Continent) => {
+    spaceAudio.playChime();
+    setIsIssSelected(false);
+    setActiveLandmark(null);
+    setActiveEvent(null);
+    setActiveContinent((current) => {
+      const next = current?.id === continent.id ? null : continent;
+      setSettings((prev) => ({
+        ...prev,
+        zoomDistance: next ? 2.05 : 4.4,
+      }));
+      return next;
+    });
   }, []);
 
   const handleSelectEvent = useCallback((event: EarthEvent) => {
     spaceAudio.playChime();
     setIsIssSelected(false);
     setActiveLandmark(null);
+    setActiveContinent(null);
     setActiveEvent((current) => (current?.id === event.id ? null : event));
   }, []);
 
   const handleSelectIss = useCallback(() => {
     spaceAudio.playChime();
     setActiveLandmark(null);
+    setActiveContinent(null);
     setActiveEvent(null);
     setIsIssSelected((current) => !current);
   }, []);
@@ -133,6 +165,7 @@ function App() {
 
   const handleClearSelection = () => {
     setActiveLandmark(null);
+    setActiveContinent(null);
     setActiveEvent(null);
     setIsIssSelected(false);
   };
@@ -159,6 +192,7 @@ function App() {
               issTelemetry={issTelemetry}
               events={eonetEvents}
               activeLandmark={activeLandmark}
+              activeContinent={activeContinent}
               activeEvent={activeEvent}
               isIssSelected={isIssSelected}
               onSelectLandmark={handleSelectLandmark}
@@ -193,14 +227,17 @@ function App() {
         />
         <HeroContent
           landmarks={LANDMARKS}
+          continents={CONTINENTS}
           events={eonetEvents}
           activeLandmark={activeLandmark}
+          activeContinent={activeContinent}
           activeEvent={activeEvent}
           isIssSelected={isIssSelected}
           issTelemetry={issTelemetry}
           settings={settings}
           utcLabel={solarState.utcLabel}
           onSelectLandmark={handleSelectLandmark}
+          onSelectContinent={handleSelectContinent}
           onSelectEvent={handleSelectEvent}
           onSelectIss={handleSelectIss}
           onClearSelection={handleClearSelection}

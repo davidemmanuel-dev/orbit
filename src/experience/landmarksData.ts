@@ -23,6 +23,81 @@ export function latLonToPosition(lat: number, lon: number, radius: number) {
   );
 }
 
+export interface Continent {
+  id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  area: string;
+  summary: string;
+}
+
+export const CONTINENTS: Continent[] = [
+  {
+    id: "africa",
+    name: "Africa",
+    lat: 6.5,
+    lon: 18.5,
+    area: "30.37M KM² · 54 NATIONS",
+    summary:
+      "Straddling the equator from the Sahara and Nile basin to the Congo rainforest and Rift Valley.",
+  },
+  {
+    id: "europe",
+    name: "Europe",
+    lat: 49.0,
+    lon: 14.0,
+    area: "10.18M KM² · 44 NATIONS",
+    summary:
+      "Peninsular continent bordered by the Atlantic, Mediterranean, and Arctic seas with dense coastal city belts.",
+  },
+  {
+    id: "asia",
+    name: "Asia",
+    lat: 34.0,
+    lon: 96.0,
+    area: "44.58M KM² · 49 NATIONS",
+    summary:
+      "Earth's largest landmass, home to the Tibetan Plateau, Himalayan arc, and major Pacific archipelagos.",
+  },
+  {
+    id: "north-america",
+    name: "North America",
+    lat: 41.0,
+    lon: -100.0,
+    area: "24.71M KM² · 23 NATIONS",
+    summary:
+      "Spanning Arctic tundra, the Great Lakes, the Rocky Mountains, and the Gulf of Mexico.",
+  },
+  {
+    id: "south-america",
+    name: "South America",
+    lat: -14.0,
+    lon: -59.0,
+    area: "17.84M KM² · 12 NATIONS",
+    summary:
+      "Anchored by the Andes cordillera along the Pacific and the vast Amazon river basin.",
+  },
+  {
+    id: "oceania",
+    name: "Oceania",
+    lat: -24.0,
+    lon: 136.0,
+    area: "8.52M KM² · PACIFIC",
+    summary:
+      "Continental Australia surrounded by New Zealand, Papua New Guinea, and thousands of Pacific islands.",
+  },
+  {
+    id: "antarctica",
+    name: "Antarctica",
+    lat: -78.0,
+    lon: 25.0,
+    area: "14.20M KM² · POLAR ICE",
+    summary:
+      "High-albedo polar ice sheet holding roughly 60% of Earth's fresh water.",
+  },
+];
+
 export const LANDMARKS: Landmark[] = [
   {
     id: "kennedy",
