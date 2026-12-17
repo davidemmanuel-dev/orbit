@@ -1,17 +1,37 @@
 import { type Landmark } from "../experience/landmarksData";
+import { type SceneSettings } from "../experience/sceneConfig";
+import { type IssTelemetry } from "../hooks/useIssPosition";
+import SceneControls from "./SceneControls";
 
 interface HeroContentProps {
   landmarks: Landmark[];
   activeLandmark: Landmark | null;
+  isIssSelected: boolean;
+  issTelemetry: IssTelemetry;
+  settings: SceneSettings;
   onSelectLandmark: (landmark: Landmark) => void;
-  onClearLandmark: () => void;
+  onSelectIss: () => void;
+  onClearSelection: () => void;
+  onUpdateSettings: (patch: Partial<SceneSettings>) => void;
+  onToggleAudio: () => void;
+}
+
+function formatCoord(value: number, posLabel: string, negLabel: string) {
+  const dir = value >= 0 ? posLabel : negLabel;
+  return `${Math.abs(value).toFixed(2)}° ${dir}`;
 }
 
 export default function HeroContent({
   landmarks,
   activeLandmark,
+  isIssSelected,
+  issTelemetry,
+  settings,
   onSelectLandmark,
-  onClearLandmark,
+  onSelectIss,
+  onClearSelection,
+  onUpdateSettings,
+  onToggleAudio,
 }: HeroContentProps) {
   return (
     <section className="hero-content">
@@ -38,6 +58,20 @@ export default function HeroContent({
                 {landmark.code}
               </button>
             ))}
+
+            {settings.showIss && (
+              <button
+                type="button"
+                className={`telemetry-pill telemetry-pill-iss ${
+                  isIssSelected ? "is-active" : ""
+                }`}
+                onClick={onSelectIss}
+                aria-pressed={isIssSelected}
+                title="International Space Station"
+              >
+                ISS
+              </button>
+            )}
           </div>
         </div>
 
@@ -50,7 +84,7 @@ export default function HeroContent({
               <button
                 type="button"
                 className="telemetry-close"
-                onClick={onClearLandmark}
+                onClick={onClearSelection}
                 aria-label="Close landmark details"
               >
                 ×
@@ -60,6 +94,37 @@ export default function HeroContent({
             <span className="telemetry-coords">{activeLandmark.coordinates}</span>
             <p>{activeLandmark.summary}</p>
             <strong className="telemetry-metric">{activeLandmark.metric}</strong>
+          </div>
+        )}
+
+        {isIssSelected && (
+          <div className="telemetry-card">
+            <div className="telemetry-card-header">
+              <span>
+                LEO / {issTelemetry.isLive ? "LIVE FEED" : "ORBITAL ESTIMATE"}
+              </span>
+              <button
+                type="button"
+                className="telemetry-close"
+                onClick={onClearSelection}
+                aria-label="Close ISS telemetry"
+              >
+                ×
+              </button>
+            </div>
+            <h3>INTL. SPACE STATION</h3>
+            <span className="telemetry-coords">
+              {formatCoord(issTelemetry.lat, "N", "S")} ·{" "}
+              {formatCoord(issTelemetry.lon, "E", "W")}
+            </span>
+            <p>
+              Crewed orbital laboratory circling Earth every 92.7 minutes along a
+              51.6° inclined low-Earth orbit.
+            </p>
+            <strong className="telemetry-metric">
+              {issTelemetry.altitudeKm} KM ALT ·{" "}
+              {issTelemetry.velocityKmh.toLocaleString()} KM/H
+            </strong>
           </div>
         )}
       </div>
@@ -81,10 +146,18 @@ export default function HeroContent({
           Discover the extraordinary planet beneath our feet.
         </p>
 
-        <a href="#explore" className="hero-cta">
-          <span className="cta-circle">↗</span>
-          <span>BEGIN EXPLORATION</span>
-        </a>
+        <div className="hero-actions">
+          <SceneControls
+            settings={settings}
+            onUpdate={onUpdateSettings}
+            onToggleAudio={onToggleAudio}
+          />
+
+          <a href="#explore" className="hero-cta">
+            <span className="cta-circle">↗</span>
+            <span>BEGIN EXPLORATION</span>
+          </a>
+        </div>
       </div>
 
       <div className="hero-footer">

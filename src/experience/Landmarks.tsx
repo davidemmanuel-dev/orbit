@@ -2,20 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 
-import { LANDMARKS, type Landmark } from "./landmarksData";
+import { LANDMARKS, latLonToPosition, type Landmark } from "./landmarksData";
 
 const UP_AXIS = new THREE.Vector3(0, 0, 1);
-
-function latLonToPosition(lat: number, lon: number, radius: number) {
-  const theta = THREE.MathUtils.degToRad(90 - lat);
-  const phi = THREE.MathUtils.degToRad(lon + 180);
-
-  return new THREE.Vector3(
-    -radius * Math.cos(phi) * Math.sin(theta),
-    radius * Math.cos(theta),
-    radius * Math.sin(phi) * Math.sin(theta),
-  );
-}
 
 interface BeaconProps {
   landmark: Landmark;

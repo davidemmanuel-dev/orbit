@@ -1,3 +1,5 @@
+import * as THREE from "three";
+
 export interface Landmark {
   id: string;
   code: string;
@@ -8,6 +10,17 @@ export interface Landmark {
   lon: number;
   metric: string;
   summary: string;
+}
+
+export function latLonToPosition(lat: number, lon: number, radius: number) {
+  const theta = THREE.MathUtils.degToRad(90 - lat);
+  const phi = THREE.MathUtils.degToRad(lon + 180);
+
+  return new THREE.Vector3(
+    -radius * Math.cos(phi) * Math.sin(theta),
+    radius * Math.cos(theta),
+    radius * Math.sin(phi) * Math.sin(theta),
+  );
 }
 
 export const LANDMARKS: Landmark[] = [

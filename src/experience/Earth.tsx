@@ -3,11 +3,13 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 
+import IssTracker from "./IssTracker";
 import Landmarks from "./Landmarks";
 import { type Landmark } from "./landmarksData";
 import Moon from "./Moon";
+import { type SceneSettings } from "./sceneConfig";
+import { type IssTelemetry } from "../hooks/useIssPosition";
 
-const SUN_DIRECTION = new THREE.Vector3(-5, 2.5, 4.5).normalize();
 const AXIAL_TILT_RAD = THREE.MathUtils.degToRad(-23.4);
 
 const ATMOSPHERE_VERTEX_SHADER = /* glsl */ `
@@ -152,17 +154,30 @@ const OUTER_HALO_FRAGMENT_SHADER = /* glsl */ `
 `;
 
 interface EarthProps {
-  activeLandmarkId: string | null;
+  settings: SceneSettings;
+  sunDirection: THREE.Vector3;
+  issTelemetry: IssTelemetry;
+  activeLandmark: Landmark | null;
+  isIssSelected: boolean;
   onSelectLandmark: (landmark: Landmark) => void;
+  onSelectIss: () => void;
 }
 
 export default function Earth({
-  activeLandmarkId,
+  settings,
+  sunDirection,
+  issTelemetry,
+  activeLandmark,
+  isIssSelected,
   onSelectLandmark,
+  onSelectIss,
 }: EarthProps) {
   const earthGroup = useRef<THREE.Group>(null);
   const spinGroup = useRef<THREE.Group>(null);
   const cloudsMesh = useRef<THREE.Mesh>(null);
+  const cityLightsMat = useRef<THREE.ShaderMaterial>(null);
+  const innerAtmoMat = useRef<THREE.ShaderMaterial>(null);
+  const outerHaloMat = useRef<THREE.ShaderMaterial>(null);
   const viewport = useThree((state) => state.viewport);
   const gl = useThree((state) => state.gl);
 
@@ -192,7 +207,14 @@ export default function Earth({
 
   const atmosphereUniforms = useMemo(
     () => ({
-      uSunDirection: { value: SUN_DIRECTION },
+      uSunDirection: { value: new THREE.Vector3(-5, 2.5, 4.5).normalize() },
+    }),
+    [],
+  );
+
+  const haloUniforms = useMemo(
+    () => ({
+      uSunDirection: { value: new THREE.Vector3(-5, 2.5, 4.5).normalize() },
     }),
     [],
   );
@@ -201,7 +223,7 @@ export default function Earth({
     () => ({
       uEarthMap: { value: earthMap },
       uSpecularMap: { value: specularMap },
-      uSunDirection: { value: SUN_DIRECTION },
+      uSunDirection: { value: new THREE.Vector3(-5, 2.5, 4.5).normalize() },
     }),
     [earthMap, specularMap],
   );
@@ -218,17 +240,35 @@ export default function Earth({
   const baseY = viewport.width < 3.0 ? -0.1 : 0;
 
   useFrame((state, delta) => {
+    if (cityLightsMat.current) {
+      cityLightsMat.current.uniforms.uSunDirection.value.copy(sunDirection);
+    }
+    if (innerAtmoMat.current) {
+      innerAtmoMat.current.uniforms.uSunDirection.value.copy(sunDirection);
+    }
+    if (outerHaloMat.current) {
+      outerHaloMat.current.uniforms.uSunDirection.value.copy(sunDirection);
+    }
+
     if (!earthGroup.current || !spinGroup.current) return;
 
-    const scrollProgress = Math.min(
-      1,
-      Math.max(0, window.scrollY / Math.max(1, window.innerHeight)),
+    const scrollRatio = Math.max(
+      0,
+      window.scrollY / Math.max(1, window.innerHeight),
     );
+    const chapter1 = Math.min(1, scrollRatio);
+    const chapter2 = Math.min(1, Math.max(0, scrollRatio - 1));
+    const chapter3 = Math.min(1, Math.max(0, scrollRatio - 2));
 
-    const targetX = earthX + (isWideViewport ? -scrollProgress * 0.35 : 0);
+    const targetX =
+      earthX +
+      (isWideViewport
+        ? -chapter1 * 0.3 + chapter2 * 0.22 - chapter3 * 0.15
+        : 0);
     const floatY = Math.sin(state.clock.elapsedTime * 0.3) * 0.035;
-    const targetY = baseY + floatY - scrollProgress * 0.12;
-    const targetScale = earthScale * (1 + scrollProgress * 0.08);
+    const targetY = baseY + floatY - chapter1 * 0.1 + chapter2 * 0.14;
+    const targetScale =
+      earthScale * (1 + chapter1 * 0.08 - chapter2 * 0.04 + chapter3 * 0.05);
 
     earthGroup.current.position.x = THREE.MathUtils.lerp(
       earthGroup.current.position.x,
@@ -244,9 +284,30 @@ export default function Earth({
       THREE.MathUtils.lerp(earthGroup.current.scale.x, targetScale, 0.08),
     );
 
-    spinGroup.current.rotation.y += delta * 0.075;
+    const focusLon = isIssSelected
+      ? issTelemetry.lon
+      : activeLandmark
+        ? activeLandmark.lon
+        : null;
 
-    if (cloudsMesh.current) {
+    if (focusLon !== null) {
+      const phi = THREE.MathUtils.degToRad(focusLon + 180);
+      const camAzimuth = Math.atan2(
+        state.camera.position.x,
+        state.camera.position.z,
+      );
+      const desiredY = Math.PI / 2 - phi + camAzimuth;
+      const currentY = spinGroup.current.rotation.y;
+      const shortestDiff = Math.atan2(
+        Math.sin(desiredY - currentY),
+        Math.cos(desiredY - currentY),
+      );
+      spinGroup.current.rotation.y += shortestDiff * Math.min(1, delta * 3.2);
+    } else if (settings.autoRotate) {
+      spinGroup.current.rotation.y += delta * 0.075;
+    }
+
+    if (cloudsMesh.current && settings.showClouds) {
       cloudsMesh.current.rotation.y += delta * 0.018;
     }
   });
@@ -267,38 +328,52 @@ export default function Earth({
             />
           </mesh>
 
-          <mesh>
-            <sphereGeometry args={[1.002, 96, 96]} />
-            <shaderMaterial
-              vertexShader={CITY_LIGHTS_VERTEX_SHADER}
-              fragmentShader={CITY_LIGHTS_FRAGMENT_SHADER}
-              uniforms={cityLightsUniforms}
-              transparent
-              blending={THREE.AdditiveBlending}
-              depthWrite={false}
-            />
-          </mesh>
+          {settings.showCityLights && (
+            <mesh>
+              <sphereGeometry args={[1.002, 96, 96]} />
+              <shaderMaterial
+                ref={cityLightsMat}
+                vertexShader={CITY_LIGHTS_VERTEX_SHADER}
+                fragmentShader={CITY_LIGHTS_FRAGMENT_SHADER}
+                uniforms={cityLightsUniforms}
+                transparent
+                blending={THREE.AdditiveBlending}
+                depthWrite={false}
+              />
+            </mesh>
+          )}
 
-          <mesh ref={cloudsMesh}>
-            <sphereGeometry args={[1.012, 96, 96]} />
-            <meshPhongMaterial
-              map={cloudMap}
-              transparent
-              opacity={0.48}
-              depthWrite={false}
-              shininess={2}
-            />
-          </mesh>
+          {settings.showClouds && (
+            <mesh ref={cloudsMesh}>
+              <sphereGeometry args={[1.012, 96, 96]} />
+              <meshPhongMaterial
+                map={cloudMap}
+                transparent
+                opacity={0.48}
+                depthWrite={false}
+                shininess={2}
+              />
+            </mesh>
+          )}
 
           <Landmarks
-            activeLandmarkId={activeLandmarkId}
+            activeLandmarkId={activeLandmark?.id ?? null}
             onSelectLandmark={onSelectLandmark}
           />
+
+          {settings.showIss && (
+            <IssTracker
+              telemetry={issTelemetry}
+              isActive={isIssSelected}
+              onSelect={onSelectIss}
+            />
+          )}
         </group>
 
         <mesh>
           <sphereGeometry args={[1.016, 96, 96]} />
           <shaderMaterial
+            ref={innerAtmoMat}
             vertexShader={ATMOSPHERE_VERTEX_SHADER}
             fragmentShader={INNER_ATMOSPHERE_FRAGMENT_SHADER}
             uniforms={atmosphereUniforms}
@@ -311,9 +386,10 @@ export default function Earth({
         <mesh scale={1.065}>
           <sphereGeometry args={[1, 96, 96]} />
           <shaderMaterial
+            ref={outerHaloMat}
             vertexShader={ATMOSPHERE_VERTEX_SHADER}
             fragmentShader={OUTER_HALO_FRAGMENT_SHADER}
-            uniforms={atmosphereUniforms}
+            uniforms={haloUniforms}
             side={THREE.BackSide}
             transparent
             blending={THREE.AdditiveBlending}
@@ -322,7 +398,7 @@ export default function Earth({
         </mesh>
       </group>
 
-      <Moon />
+      {settings.showMoon && <Moon sunDirection={sunDirection} />}
     </group>
   );
 }

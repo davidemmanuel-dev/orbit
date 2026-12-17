@@ -2,7 +2,6 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-const SUN_DIRECTION = new THREE.Vector3(-5, 2.5, 4.5).normalize();
 const MOON_ORBIT_RADIUS = 1.72;
 const MOON_ORBIT_INCLINATION = THREE.MathUtils.degToRad(14);
 
@@ -99,17 +98,26 @@ function createOrbitGeometry(radius: number, segments = 128) {
 
 const ORBIT_LINE_GEOMETRY = createOrbitGeometry(MOON_ORBIT_RADIUS);
 
-export default function Moon() {
+interface MoonProps {
+  sunDirection: THREE.Vector3;
+}
+
+export default function Moon({ sunDirection }: MoonProps) {
   const moonMesh = useRef<THREE.Mesh>(null);
+  const materialRef = useRef<THREE.ShaderMaterial>(null);
 
   const uniforms = useMemo(
     () => ({
-      uSunDirection: { value: SUN_DIRECTION },
+      uSunDirection: { value: new THREE.Vector3(-5, 2.5, 4.5).normalize() },
     }),
     [],
   );
 
   useFrame((state) => {
+    if (materialRef.current) {
+      materialRef.current.uniforms.uSunDirection.value.copy(sunDirection);
+    }
+
     if (!moonMesh.current) return;
 
     const angle = state.clock.elapsedTime * 0.14 + 0.7;
@@ -131,6 +139,7 @@ export default function Moon() {
       <mesh ref={moonMesh} position={[MOON_ORBIT_RADIUS, 0, 0]}>
         <sphereGeometry args={[0.14, 48, 48]} />
         <shaderMaterial
+          ref={materialRef}
           vertexShader={MOON_VERTEX_SHADER}
           fragmentShader={MOON_FRAGMENT_SHADER}
           uniforms={uniforms}

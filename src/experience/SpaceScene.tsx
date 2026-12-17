@@ -1,10 +1,13 @@
-import { Suspense } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Suspense, useMemo } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, useProgress } from "@react-three/drei";
+import * as THREE from "three";
 
 import Earth from "./Earth";
 import { type Landmark } from "./landmarksData";
+import { type SceneSettings } from "./sceneConfig";
 import Stars from "./Stars";
+import { type IssTelemetry } from "../hooks/useIssPosition";
 
 function SceneLoader() {
   const { active, progress } = useProgress();
@@ -25,15 +28,48 @@ function SceneLoader() {
   );
 }
 
+function CameraRig({ zoomDistance }: { zoomDistance: number }) {
+  const camera = useThree((state) => state.camera);
+
+  useFrame(() => {
+    const currentDist = camera.position.length();
+    if (Math.abs(currentDist - zoomDistance) > 0.005) {
+      const nextDist = THREE.MathUtils.lerp(currentDist, zoomDistance, 0.09);
+      camera.position.setLength(nextDist);
+    }
+  });
+
+  return null;
+}
+
 interface SpaceSceneProps {
-  activeLandmarkId: string | null;
+  settings: SceneSettings;
+  issTelemetry: IssTelemetry;
+  activeLandmark: Landmark | null;
+  isIssSelected: boolean;
   onSelectLandmark: (landmark: Landmark) => void;
+  onSelectIss: () => void;
 }
 
 export default function SpaceScene({
-  activeLandmarkId,
+  settings,
+  issTelemetry,
+  activeLandmark,
+  isIssSelected,
   onSelectLandmark,
+  onSelectIss,
 }: SpaceSceneProps) {
+  const { sunPosition, sunDirection } = useMemo(() => {
+    const rad = THREE.MathUtils.degToRad(settings.solarAngleDeg);
+    const pos: [number, number, number] = [
+      Math.cos(rad) * 6.7,
+      2.5,
+      Math.sin(rad) * 6.7,
+    ];
+    const dir = new THREE.Vector3(...pos).normalize();
+    return { sunPosition: pos, sunDirection: dir };
+  }, [settings.solarAngleDeg]);
+
   return (
     <>
       <SceneLoader />
@@ -52,18 +88,24 @@ export default function SpaceScene({
         <ambientLight intensity={0.14} />
 
         <directionalLight
-          position={[-5, 2.5, 4.5]}
+          position={sunPosition}
           intensity={3.0}
           color="#fff7eb"
         />
 
         <pointLight position={[4, -2, -4]} intensity={0.45} color="#2b7fff" />
 
+        <CameraRig zoomDistance={settings.zoomDistance} />
         <Stars />
         <Suspense fallback={null}>
           <Earth
-            activeLandmarkId={activeLandmarkId}
+            settings={settings}
+            sunDirection={sunDirection}
+            issTelemetry={issTelemetry}
+            activeLandmark={activeLandmark}
+            isIssSelected={isIssSelected}
             onSelectLandmark={onSelectLandmark}
+            onSelectIss={onSelectIss}
           />
         </Suspense>
 

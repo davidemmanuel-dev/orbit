@@ -377,6 +377,19 @@ a {
   color: #ffffff;
 }
 
+.telemetry-pill-iss {
+  width: auto;
+  padding: 0 9px;
+  border-radius: 999px;
+  border-color: rgba(94, 242, 214, 0.36);
+  color: #8df7e4;
+}
+
+.telemetry-pill-iss.is-active {
+  border-color: #5ef2d6;
+  background: rgba(94, 242, 214, 0.2);
+}
+
 .telemetry-card {
   width: min(300px, 84vw);
   padding: 16px 18px;
@@ -466,6 +479,109 @@ a {
   font-size: 12px;
   line-height: 1.9;
   letter-spacing: 0.025em;
+}
+
+.hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.scene-controls-dock {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.scene-controls-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scene-controls-panel {
+  width: min(310px, 84vw);
+  padding: 14px 16px;
+  border: 1px solid rgba(142, 194, 255, 0.25);
+  background: rgba(4, 9, 20, 0.86);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: orbitFadeUp 220ms ease both;
+}
+
+.control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.control-label {
+  color: rgba(220, 231, 246, 0.62);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.control-chip,
+.control-icon-btn {
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(6, 12, 24, 0.72);
+  color: rgba(226, 236, 250, 0.76);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition:
+    border-color 200ms ease,
+    background 200ms ease,
+    color 200ms ease;
+}
+
+.control-icon-btn {
+  min-width: 26px;
+  padding: 6px 8px;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.control-chip:hover,
+.control-icon-btn:hover:not(:disabled) {
+  border-color: rgba(128, 189, 255, 0.75);
+  color: #ffffff;
+}
+
+.control-chip.is-on {
+  border-color: rgba(128, 189, 255, 0.75);
+  background: rgba(45, 125, 220, 0.24);
+  color: #ffffff;
+}
+
+.control-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.control-slider {
+  width: 145px;
+  accent-color: #65b6ff;
+  cursor: pointer;
 }
 
 .hero-cta {
@@ -617,6 +733,38 @@ a {
   letter-spacing: 0.15em;
 }
 
+.explore-chapters {
+  position: relative;
+  z-index: 3;
+}
+
+.orbit-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 36px 12%;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(2, 4, 10, 0.96);
+  color: rgba(218, 230, 245, 0.62);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
+.orbit-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.orbit-footer-links a {
+  transition: color 200ms ease;
+}
+
+.orbit-footer-links a:hover {
+  color: #ffffff;
+}
+
 /* =========================================
    TABLET
 ========================================= */
@@ -719,11 +867,24 @@ a {
 
   .hero-bottom {
     right: 6%;
-    bottom: 15%;
+    bottom: 13%;
     left: 6%;
     align-items: flex-start;
     flex-direction: column;
-    gap: 22px;
+    gap: 16px;
+  }
+
+  .hero-actions {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .scene-controls-dock {
+    align-items: flex-start;
+  }
+
+  .scene-controls-panel {
+    width: 100%;
   }
 
   .hero-bottom p {
@@ -759,6 +920,13 @@ a {
     grid-template-columns: 1fr;
     gap: 24px;
     margin-top: 40px;
+  }
+
+  .orbit-footer {
+    padding: 28px 7%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
   }
 }
 
