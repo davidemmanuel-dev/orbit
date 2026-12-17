@@ -1,32 +1,42 @@
-# React + TypeScript + Vite
+# ORBIT — A World Worth Exploring
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+ORBIT is an interactive 3D space exploration experience built with React, TypeScript, Three.js, and React Three Fiber.
 
-Currently, two official plugins are available:
+## Experience
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Explore Earth through a cinematic digital environment featuring:
 
-## React Compiler
+- A detailed 3D Earth model
+- Animated clouds and atmospheric glow
+- A star-filled space environment
+- Interactive 3D controls
+- A responsive editorial interface
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Built With
 
-## Expanding the Oxlint configuration
+- React
+- TypeScript
+- Vite
+- Three.js
+- React Three Fiber
+- React Three Drei
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Getting Started
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+Install dependencies:
+
+```bash
+npm install
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Start the development server:
+
+```bash
+npm run dev
+```
+
+---
+
+An experimental journey through our universe.
+
+**ORBIT — Experience 001**
