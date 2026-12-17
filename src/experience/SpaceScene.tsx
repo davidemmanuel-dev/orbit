@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 
@@ -23,13 +24,13 @@ export default function SpaceScene() {
       <pointLight position={[3, -2, -3]} intensity={0.8} color="#168cff" />
 
       <Stars />
-      <Earth />
+      <Suspense fallback={null}>
+        <Earth />
+      </Suspense>
 
       <OrbitControls
         enablePan={false}
-        enableZoom
-        minDistance={2.5}
-        maxDistance={6}
+        enableZoom={false}
         enableDamping
         dampingFactor={0.05}
       />

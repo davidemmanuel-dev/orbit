@@ -1,7 +1,7 @@
 export default function Navigation() {
   return (
     <nav className="orbit-navigation">
-      <a href="/" className="orbit-logo">
+      <a href="#" className="orbit-logo">
         ORBIT<span>.</span>
       </a>
 
