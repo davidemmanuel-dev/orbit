@@ -34,6 +34,7 @@ const EARTH_SURFACE_VERTEX_SHADER = /* glsl */ `
 
 const EARTH_SURFACE_FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D uEarthMap;
+  uniform sampler2D uNightMap;
   uniform sampler2D uNormalMap;
   uniform sampler2D uSpecularMap;
   uniform sampler2D uCloudMap;
@@ -45,25 +46,6 @@ const EARTH_SURFACE_FRAGMENT_SHADER = /* glsl */ `
   varying vec2 vUv;
   varying vec3 vWorldNormal;
   varying vec3 vWorldPosition;
-
-  float hash21(vec2 p) {
-    p = fract(p * vec2(234.34, 435.345));
-    p += dot(p, p + 34.23);
-    return fract(p.x * p.y);
-  }
-
-  float valueNoise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-
-    float a = hash21(i);
-    float b = hash21(i + vec2(1.0, 0.0));
-    float c = hash21(i + vec2(0.0, 1.0));
-    float d = hash21(i + vec2(1.0, 1.0));
-
-    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-  }
 
   vec3 perturbNormalArb(vec3 surfPos, vec3 surfNorm, vec3 mapN, vec2 uv) {
     vec3 q0 = dFdx(surfPos);
@@ -102,7 +84,7 @@ const EARTH_SURFACE_FRAGMENT_SHADER = /* glsl */ `
     float cloudShadow = 1.0;
     if (uShowClouds > 0.5) {
       vec2 cloudUv = vec2(fract(vUv.x - uCloudPhase - 0.004), clamp(vUv.y - 0.002, 0.001, 0.999));
-      float cloudDensity = texture2D(uCloudMap, cloudUv).a;
+      float cloudDensity = smoothstep(0.12, 0.9, texture2D(uCloudMap, cloudUv).r);
       float shadowStrength = smoothstep(0.0, 0.45, geoSunDot);
       cloudShadow = 1.0 - cloudDensity * 0.42 * shadowStrength;
     }
@@ -110,11 +92,11 @@ const EARTH_SURFACE_FRAGMENT_SHADER = /* glsl */ `
     // Terminator twilight warmth & day/night blend
     float dayMix = smoothstep(-0.14, 0.22, geoSunDot);
     float twilightBand = smoothstep(-0.22, 0.02, geoSunDot) * (1.0 - smoothstep(0.02, 0.26, geoSunDot));
-    vec3 twilightTint = vec3(1.0, 0.55, 0.28) * twilightBand * 0.18;
+    vec3 twilightTint = vec3(1.0, 0.55, 0.28) * twilightBand * 0.16;
 
     // Subtle deep-space earthshine / starlight ambient on the night hemisphere
     vec3 nightBase = dayAlbedo * vec3(0.015, 0.025, 0.05);
-    vec3 dayLit = dayAlbedo * (0.04 + 1.18 * reliefSunDot) * cloudShadow + twilightTint;
+    vec3 dayLit = dayAlbedo * (0.04 + 1.16 * reliefSunDot) * cloudShadow + twilightTint;
     vec3 color = mix(nightBase, dayLit, dayMix);
 
     // Ocean sun-glint (Blinn-Phong + grazing Fresnel)
@@ -124,39 +106,15 @@ const EARTH_SURFACE_FRAGMENT_SHADER = /* glsl */ `
     float oceanSpec = specBase * oceanMask * smoothstep(0.0, 0.35, geoSunDot) * (0.45 + 0.55 * fresnel);
     color += vec3(1.0, 0.95, 0.88) * oceanSpec * 0.72 * cloudShadow;
 
-    // Procedural night-side city lights (strictly on non-ice land)
+    // Real NASA Black Marble night-side city lights
     if (uShowCityLights > 0.5) {
-      float nightMask = smoothstep(0.05, -0.22, geoSunDot);
+      float nightMask = smoothstep(0.06, -0.22, geoSunDot);
       if (nightMask > 0.001) {
-        float landMask = 1.0 - smoothstep(0.14, 0.42, oceanMask);
-        float minChannel = min(dayAlbedo.r, min(dayAlbedo.g, dayAlbedo.b));
-        float notIce = 1.0 - smoothstep(0.56, 0.78, minChannel);
-        float latMask = 1.0 - smoothstep(0.52, 0.80, abs(vUv.y * 2.0 - 1.0));
-
-        vec2 texel = vec2(0.0035, 0.007);
-        float nearOcean = (
-          texture2D(uSpecularMap, vUv + vec2(texel.x, 0.0)).r +
-          texture2D(uSpecularMap, vUv - vec2(texel.x, 0.0)).r +
-          texture2D(uSpecularMap, vUv + vec2(0.0, texel.y)).r +
-          texture2D(uSpecularMap, vUv - vec2(0.0, texel.y)).r
-        ) * 0.25;
-        float coastalBoost = smoothstep(0.08, 0.55, nearOcean) * 0.55 + 0.45;
-
-        float regionNoise = valueNoise(vUv * vec2(52.0, 26.0));
-        float clusterNoise = valueNoise(vUv * vec2(170.0, 85.0));
-        float fineNoise = hash21(floor(vUv * vec2(720.0, 360.0)));
-
-        float clusterMask = smoothstep(0.54, 0.84, regionNoise * 0.6 + clusterNoise * 0.4);
-        float pinpoints = smoothstep(0.68, 0.99, fineNoise);
-        float cityGlow = clusterMask * (0.26 + 0.92 * pinpoints) * coastalBoost;
-        float cityIntensity = cityGlow * landMask * notIce * latMask * nightMask;
-
-        vec3 cityColor = mix(
-          vec3(1.0, 0.58, 0.20),
-          vec3(1.0, 0.88, 0.64),
-          smoothstep(0.25, 0.9, cityIntensity)
-        );
-        color += cityColor * clamp(cityIntensity * 0.92, 0.0, 0.92);
+        vec3 nightLights = texture2D(uNightMap, vUv).rgb;
+        float lightLuma = dot(nightLights, vec3(0.299, 0.587, 0.114));
+        float cleanMask = smoothstep(0.04, 0.35, lightLuma);
+        float cloudAtten = mix(1.0, 0.55, 1.0 - cloudShadow);
+        color += nightLights * (1.45 * cleanMask * nightMask * cloudAtten);
       }
     }
 
@@ -190,8 +148,8 @@ const CLOUDS_FRAGMENT_SHADER = /* glsl */ `
   varying vec3 vWorldNormal;
 
   void main() {
-    vec4 tex = texture2D(uCloudMap, vUv);
-    if (tex.a < 0.02) discard;
+    float density = smoothstep(0.08, 0.9, texture2D(uCloudMap, vUv).r);
+    if (density < 0.01) discard;
 
     vec3 normal = normalize(vWorldNormal);
     float sunDot = dot(normal, normalize(uSunDirection));
@@ -206,7 +164,7 @@ const CLOUDS_FRAGMENT_SHADER = /* glsl */ `
     vec3 cloudColor = mix(nightCloud, dayCloud, dayMix);
     cloudColor = mix(cloudColor, sunsetCloud, sunset * 0.45);
 
-    float alpha = tex.a * (0.14 + 0.44 * dayMix);
+    float alpha = density * (0.14 + 0.52 * dayMix);
     gl_FragColor = vec4(cloudColor, alpha);
   }
 `;
@@ -309,16 +267,17 @@ export default function Earth({
   const base = import.meta.env.BASE_URL;
   const maxAnisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
 
-  const [earthMap, normalMap, specularMap, cloudMap] = useTexture(
+  const [earthMap, nightMap, normalMap, specularMap, cloudMap] = useTexture(
     [
       `${base}textures/earth.jpg`,
+      `${base}textures/earth-night.jpg`,
       `${base}textures/earth-normal.jpg`,
       `${base}textures/earth-specular.jpg`,
-      `${base}textures/earth-clouds.png`,
+      `${base}textures/earth-clouds.jpg`,
     ],
     (textures) => {
       textures[0].colorSpace = THREE.SRGBColorSpace;
-      textures[3].colorSpace = THREE.SRGBColorSpace;
+      textures[1].colorSpace = THREE.SRGBColorSpace;
 
       for (const tex of textures) {
         tex.anisotropy = maxAnisotropy;
@@ -330,6 +289,7 @@ export default function Earth({
   const earthSurfaceUniforms = useMemo(
     () => ({
       uEarthMap: { value: earthMap },
+      uNightMap: { value: nightMap },
       uNormalMap: { value: normalMap },
       uSpecularMap: { value: specularMap },
       uCloudMap: { value: cloudMap },
@@ -338,7 +298,7 @@ export default function Earth({
       uShowClouds: { value: 1 },
       uShowCityLights: { value: 1 },
     }),
-    [earthMap, normalMap, specularMap, cloudMap],
+    [earthMap, nightMap, normalMap, specularMap, cloudMap],
   );
 
   const cloudsUniforms = useMemo(
@@ -489,7 +449,7 @@ export default function Earth({
       <group rotation={[0, 0, AXIAL_TILT_RAD]}>
         <group ref={spinGroup}>
           <mesh>
-            <sphereGeometry args={[1, 96, 96]} />
+            <sphereGeometry args={[1, 128, 128]} />
             <shaderMaterial
               ref={earthSurfaceMat}
               vertexShader={EARTH_SURFACE_VERTEX_SHADER}
@@ -500,7 +460,7 @@ export default function Earth({
 
           {settings.showClouds && (
             <mesh ref={cloudsMesh}>
-              <sphereGeometry args={[1.011, 96, 96]} />
+              <sphereGeometry args={[1.011, 128, 128]} />
               <shaderMaterial
                 ref={cloudsMat}
                 vertexShader={CLOUDS_VERTEX_SHADER}
