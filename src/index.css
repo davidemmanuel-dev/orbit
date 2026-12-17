@@ -100,6 +100,56 @@ a {
   height: 100% !important;
 }
 
+.scene-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 72% 50%,
+      rgba(36, 128, 255, 0.24) 0%,
+      rgba(12, 48, 108, 0.14) 24%,
+      rgba(2, 4, 10, 0.96) 58%
+    ),
+    #02040a;
+}
+
+.scene-loader {
+  position: fixed;
+  right: 7.5%;
+  bottom: 72px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  color: rgba(218, 232, 248, 0.7);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  pointer-events: none;
+  transition:
+    opacity 450ms ease,
+    visibility 450ms ease;
+}
+
+.scene-loader.is-ready {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.scene-loader-track {
+  width: 120px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.scene-loader-bar {
+  height: 100%;
+  background: #65b6ff;
+  transition: width 180ms ease;
+}
+
 /* =========================================
    INTERFACE LAYER
 ========================================= */
@@ -173,7 +223,7 @@ a {
 }
 
 .nav-edition {
-  color: rgba(230, 238, 250, 0.48);
+  color: rgba(230, 238, 250, 0.62);
   font-size: 9px;
   letter-spacing: 0.16em;
 }
@@ -326,7 +376,7 @@ a {
   justify-content: space-between;
   padding-top: 18px;
   border-top: 1px solid rgba(255, 255, 255, 0.13);
-  color: rgba(218, 230, 245, 0.45);
+  color: rgba(218, 230, 245, 0.6);
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.17em;
@@ -425,7 +475,7 @@ a {
 }
 
 .explore-stats span {
-  color: rgba(220, 231, 246, 0.46);
+  color: rgba(220, 231, 246, 0.62);
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.15em;

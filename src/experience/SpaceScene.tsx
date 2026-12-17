@@ -1,39 +1,67 @@
 import { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { OrbitControls, useProgress } from "@react-three/drei";
 
 import Earth from "./Earth";
 import Stars from "./Stars";
 
+function SceneLoader() {
+  const { active, progress } = useProgress();
+
+  return (
+    <div
+      className={`scene-loader ${active ? "is-loading" : "is-ready"}`}
+      aria-hidden={!active}
+    >
+      <div className="scene-loader-track">
+        <div
+          className="scene-loader-bar"
+          style={{ width: `${Math.min(100, Math.round(progress))}%` }}
+        />
+      </div>
+      <span>LOADING TELEMETRY · {Math.round(progress)}%</span>
+    </div>
+  );
+}
+
 export default function SpaceScene() {
   return (
-    <Canvas
-      camera={{ position: [0, 0, 4.5], fov: 45 }}
-      dpr={[1, 1.25]}
-      gl={{
-        antialias: true,
-        powerPreference: "high-performance",
-      }}
-    >
-      <color attach="background" args={["#02040a"]} />
+    <>
+      <SceneLoader />
 
-      <ambientLight intensity={0.35} />
+      <Canvas
+        camera={{ position: [0, 0, 4.5], fov: 45 }}
+        dpr={[1, 1.5]}
+        gl={{
+          antialias: true,
+          powerPreference: "high-performance",
+          toneMappingExposure: 1.05,
+        }}
+      >
+        <color attach="background" args={["#02040a"]} />
 
-      <directionalLight position={[-4, 2, 5]} intensity={2.5} color="#dceaff" />
+        <ambientLight intensity={0.14} />
 
-      <pointLight position={[3, -2, -3]} intensity={0.8} color="#168cff" />
+        <directionalLight
+          position={[-5, 2.5, 4.5]}
+          intensity={3.0}
+          color="#fff7eb"
+        />
 
-      <Stars />
-      <Suspense fallback={null}>
-        <Earth />
-      </Suspense>
+        <pointLight position={[4, -2, -4]} intensity={0.45} color="#2b7fff" />
 
-      <OrbitControls
-        enablePan={false}
-        enableZoom={false}
-        enableDamping
-        dampingFactor={0.05}
-      />
-    </Canvas>
+        <Stars />
+        <Suspense fallback={null}>
+          <Earth />
+        </Suspense>
+
+        <OrbitControls
+          enablePan={false}
+          enableZoom={false}
+          enableDamping
+          dampingFactor={0.05}
+        />
+      </Canvas>
+    </>
   );
 }
